@@ -62,7 +62,7 @@
       </div>
 
       <div id="connBanner" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold mb-4 bg-amber-50 border border-amber-200 text-amber-800">
-        <span id="connText" class="truncate">URL WebApp belum diatur</span>
+        <span id="connText" class="truncate">Menghubungkan ke WebApp...</span>
         <button type="button" onclick="openConnModal()" class="shrink-0 px-2.5 py-1 bg-white rounded-lg border border-amber-300 text-amber-900 hover:bg-amber-100 font-bold">Atur URL</button>
       </div>
 
@@ -92,7 +92,6 @@
 
   <!-- ================= APLIKASI UTAMA ================= -->
   <div id="appShell" class="hidden min-h-screen flex flex-col md:flex-row relative">
-    <!-- Backdrop Mobile -->
     <div id="mobileBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 z-30 md:hidden"></div>
 
     <!-- Sidebar -->
@@ -152,7 +151,7 @@
             <h3 class="font-bold text-emerald-950 mb-3 text-sm">10 Pencatatan Kehadiran Terbaru</h3>
             <table class="w-full text-sm text-left">
               <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
-                <tr><th class="p-3">Tanggal</th><th class="p-3">Pengajian</th><th class="p-3">Peserta</th><th class="p-3">Wilayah</th><th class="p-3 text-center">Status</th><th class="p-3">Penginput</th></tr>
+                <tr><th class="p-3">Tanggal</th><th class="p-3">Pengajian</th><th class="p-3">Peserta</th><th class="p-3">Kategori</th><th class="p-3">Wilayah</th><th class="p-3 text-center">Status</th><th class="p-3">Penginput</th></tr>
               </thead>
               <tbody id="recentBody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -179,10 +178,12 @@
             <div><label class="text-xs font-bold text-emerald-900">Kelompok</label><select id="aKel" onchange="renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
           </div>
 
+          <div id="absenKatBanner" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-100 text-xs font-semibold text-emerald-900"></div>
+
           <div class="overflow-x-auto border rounded-xl">
             <table class="w-full text-sm text-left">
               <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
-                <tr><th class="p-3 text-center w-12">No</th><th class="p-3">Nama Peserta</th><th class="p-3">Wilayah</th><th class="p-3 text-center">Checklist (H / I / S / A)</th><th class="p-3">Keterangan</th></tr>
+                <tr><th class="p-3 text-center w-12">No</th><th class="p-3">Nama Peserta</th><th class="p-3">Kategori</th><th class="p-3">Wilayah</th><th class="p-3 text-center">Checklist (H / I / S / A)</th><th class="p-3">Keterangan</th></tr>
               </thead>
               <tbody id="absenBody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -196,31 +197,48 @@
           </div>
         </section>
 
-        <!-- 3. DATA PESERTA (Admin & Koordinator) -->
+        <!-- 3. DATA PESERTA (CRUD HANYA UNTUK KOORDINATOR KELOMPOK) -->
         <section id="v-peserta" class="view hidden bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-emerald-50">
-            <div><h3 class="font-extrabold text-emerald-950">Data Peserta Pengajian</h3><p class="text-xs text-slate-500">Tambah, edit, atau hapus peserta sesuai wilayah &amp; dapukan.</p></div>
-            <button type="button" onclick="openPesertaModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Tambah Peserta</button>
+            <div>
+              <h3 class="font-extrabold text-emerald-950">Data Peserta Pengajian</h3>
+              <p id="pesertaSubNote" class="text-xs text-slate-500">Daftar peserta pengajian sesuai wilayah.</p>
+            </div>
+            <button id="btnAddPeserta" type="button" onclick="openPesertaModal()" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Tambah Peserta</button>
           </div>
-          <div class="grid sm:grid-cols-3 gap-3">
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <select id="fpDesa" onchange="fillKel('fpKel',this.value,true,lockedKel());renderPeserta()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
             <select id="fpKel" onchange="renderPeserta()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+            <select id="fpKat" onchange="renderPeserta()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="">Semua Kategori</option>
+              <option value="Bapak">Bapak</option>
+              <option value="Ibu">Ibu</option>
+              <option value="Muda-mudi">Muda-mudi</option>
+            </select>
             <input id="fpSearch" oninput="renderPeserta()" placeholder="Cari nama peserta..." class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div class="overflow-x-auto border rounded-xl">
             <table class="w-full text-sm text-left">
               <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
-                <tr><th class="p-3 text-center w-12">No</th><th class="p-3">Nama</th><th class="p-3">Kategori</th><th class="p-3">Desa / Kelompok</th><th class="p-3">No. HP</th><th class="p-3 text-center">Status</th><th class="p-3 text-center">Aksi</th></tr>
+                <tr>
+                  <th class="p-3 text-center w-12">No</th>
+                  <th class="p-3">Nama</th>
+                  <th class="p-3">Kategori</th>
+                  <th class="p-3">Desa / Kelompok</th>
+                  <th class="p-3">No. HP</th>
+                  <th class="p-3 text-center">Status</th>
+                  <th id="thPesertaAksi" class="p-3 text-center hidden">Aksi</th>
+                </tr>
               </thead>
               <tbody id="pesertaBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </section>
 
-        <!-- 4. MANAJEMEN AKUN (KHUSUS ADMIN) -->
+        <!-- 4. MANAJEMEN AKUN (KHUSUS ADMIN DAERAH) -->
         <section id="v-akun" class="view hidden bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-emerald-50">
-            <div><h3 class="font-extrabold text-emerald-950">Manajemen Akun (Admin, Koordinator &amp; Peserta)</h3><p class="text-xs text-slate-500">Akun peserta otomatis tersinkronisasi ke data peserta.</p></div>
+            <div><h3 class="font-extrabold text-emerald-950">Manajemen Akun (Admin, Koordinator &amp; Peserta)</h3><p class="text-xs text-slate-500">Password tersimpan langsung di Spreadsheet (tanpa hash).</p></div>
             <button type="button" onclick="openAkunModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Tambah Akun</button>
           </div>
           <div class="grid sm:grid-cols-2 gap-3">
@@ -274,7 +292,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left">
                 <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
-                  <tr><th class="p-2.5 text-center">No</th><th class="p-2.5">Nama</th><th class="p-2.5">Desa</th><th class="p-2.5">Kelompok</th><th class="p-2.5 text-center">H</th><th class="p-2.5 text-center">I</th><th class="p-2.5 text-center">S</th><th class="p-2.5 text-center">A</th><th class="p-2.5 text-center">%</th></tr>
+                  <tr><th class="p-2.5 text-center">No</th><th class="p-2.5">Nama</th><th class="p-2.5">Kategori</th><th class="p-2.5">Desa</th><th class="p-2.5">Kelompok</th><th class="p-2.5 text-center">H</th><th class="p-2.5 text-center">I</th><th class="p-2.5 text-center">S</th><th class="p-2.5 text-center">A</th><th class="p-2.5 text-center">%</th></tr>
                 </thead>
                 <tbody id="rekapBody" class="divide-y divide-slate-100"></tbody>
                 <tfoot id="rekapFoot" class="bg-emerald-50/70 font-bold text-emerald-950"></tfoot>
@@ -325,12 +343,12 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
       <div>
         <h3 class="font-extrabold text-emerald-950">Pengaturan URL WebApp Apps Script</h3>
-        <p class="text-xs text-slate-500 mt-1">Tempel URL deployment Google Apps Script (berakhiran <code>/exec</code>). Tidak perlu mengedit file <code>index.html</code>.</p>
+        <p class="text-xs text-slate-500 mt-1">Tempel URL deployment Google Apps Script (berakhiran <code>/exec</code>).</p>
       </div>
       <input id="inpApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-emerald-500 focus:outline-none" />
       <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-900 space-y-2">
         <p class="font-bold">Bagikan ke Koordinator &amp; Peserta:</p>
-        <p class="text-emerald-800">Setelah tersimpan, klik tombol di bawah untuk menyalin link otomatis agar pengguna lain tidak perlu menempel URL WebApp secara manual.</p>
+        <p class="text-emerald-800">Salin link akses otomatis agar pengguna lain langsung terhubung ke WebApp terbaru.</p>
         <button type="button" onclick="copyShareLink()" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 font-bold hover:bg-emerald-100">&#128279; Salin Link Akses Otomatis</button>
       </div>
       <div class="flex justify-end gap-2">
@@ -340,21 +358,43 @@
     </div>
   </div>
 
-  <!-- Modal Peserta -->
+  <!-- Modal Peserta (HANYA KOORDINATOR KELOMPOK) -->
   <div id="modalPeserta" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
     <form onsubmit="savePeserta(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3 shadow-xl">
       <h3 id="mpTitle" class="font-extrabold text-emerald-950">Tambah Peserta</h3>
       <input type="hidden" id="mpId" />
-      <input id="mpNama" required placeholder="Nama Lengkap" class="w-full px-3 py-2 rounded-xl border text-sm" />
-      <div class="grid grid-cols-2 gap-2">
-        <select id="mpKat" class="px-3 py-2 rounded-xl border text-sm"><option value="ibu_ibu">Ibu-ibu</option><option value="desa_umum">Umum (Desa/Daerah)</option></select>
-        <input id="mpHp" placeholder="No. HP" class="px-3 py-2 rounded-xl border text-sm" />
+      <div>
+        <label class="text-xs font-bold text-emerald-900">Nama Lengkap</label>
+        <input id="mpNama" required placeholder="Nama Lengkap Peserta" class="mt-1 w-full px-3 py-2 rounded-xl border text-sm" />
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <select id="mpDesa" onchange="fillKel('mpKel',this.value,false,lockedKel())" class="px-3 py-2 rounded-xl border text-sm"></select>
-        <select id="mpKel" class="px-3 py-2 rounded-xl border text-sm"></select>
+        <div>
+          <label class="text-xs font-bold text-emerald-900">Kategori</label>
+          <select id="mpKat" required class="mt-1 w-full px-3 py-2 rounded-xl border text-sm">
+            <option value="Bapak">Bapak</option>
+            <option value="Ibu">Ibu</option>
+            <option value="Muda-mudi">Muda-mudi</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-emerald-900">No. HP</label>
+          <input id="mpHp" placeholder="08xxxxxxxxxx" class="mt-1 w-full px-3 py-2 rounded-xl border text-sm" />
+        </div>
       </div>
-      <select id="mpStatus" class="w-full px-3 py-2 rounded-xl border text-sm"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold text-emerald-900">Desa</label>
+          <select id="mpDesa" disabled class="mt-1 w-full px-3 py-2 rounded-xl border bg-slate-100 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-emerald-900">Kelompok</label>
+          <select id="mpKel" disabled class="mt-1 w-full px-3 py-2 rounded-xl border bg-slate-100 text-sm"></select>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-emerald-900">Status</label>
+        <select id="mpStatus" class="mt-1 w-full px-3 py-2 rounded-xl border text-sm"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select>
+      </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('modalPeserta')" class="px-4 py-2 rounded-xl border text-xs font-bold">Batal</button>
         <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Simpan</button>
@@ -362,14 +402,14 @@
     </form>
   </div>
 
-  <!-- Modal Akun (Admin) -->
+  <!-- Modal Akun (KHUSUS ADMIN) -->
   <div id="modalAkun" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
     <form onsubmit="saveAkun(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3 shadow-xl">
       <h3 id="maTitle" class="font-extrabold text-emerald-950">Tambah Akun</h3>
       <input type="hidden" id="maId" />
       <div class="grid grid-cols-2 gap-2">
         <input id="maUser" required placeholder="Username" class="px-3 py-2 rounded-xl border text-sm" />
-        <input id="maPass" type="password" placeholder="Password (min 6)" class="px-3 py-2 rounded-xl border text-sm" />
+        <input id="maPass" type="text" placeholder="Password (min 6)" class="px-3 py-2 rounded-xl border text-sm" />
       </div>
       <input id="maNama" required placeholder="Nama Lengkap" class="w-full px-3 py-2 rounded-xl border text-sm" />
       <div class="grid grid-cols-2 gap-2">
@@ -382,7 +422,7 @@
           <select id="maDesa" onchange="onMaDesa()" class="px-3 py-2 rounded-xl border text-sm"></select>
           <select id="maKel" class="px-3 py-2 rounded-xl border text-sm"></select>
         </div>
-        <input id="maHp" placeholder="No. HP (khusus peserta)" class="w-full px-3 py-2 rounded-xl border text-sm" />
+        <input id="maHp" placeholder="No. HP (opsional)" class="w-full px-3 py-2 rounded-xl border text-sm" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('modalAkun')" class="px-4 py-2 rounded-xl border text-xs font-bold">Batal</button>
@@ -405,21 +445,25 @@
   </div>
 
   <script>
-    // URL WebApp Google Apps Script yang tertanam permanen untuk semua pengguna
-    const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwvEKNj7c34jYJRxvK2qq1Cky_wvplmCGtWwF1VtP_iV8a-Mf6pEZFkX6VOlUpNrAec-A/exec";
+    // URL WebApp Google Apps Script Anda
+    const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx9jSg7yCZaqF_VtrYBTvcCj1pwyeZrA8FVAQNv9uPzs8buNoVYD_wCuAfXyRkYRBjs/exec";
 
     const WILAYAH = {
       "Desa Timur": ["MOODU", "BATUDAA", "LIMBOTO", "PALMA", "TAPA", "LEKOBALO"],
       "Desa Selatan": ["BONGO", "HARAPAN", "RAJAWALI", "PANGEA", "PAGUAT"]
     };
+
+    // Pengajian Ibu-ibu (Daerah, 4S, Desa, Kelompok) -> khusus peserta kategori "Ibu"
+    // Pengajian Desa & Daerah Umum -> semua kategori (Bapak, Ibu, Muda-mudi)
     const JENIS = [
-      { n: "Pengajian Ibu-ibu Daerah", k: "ibu_ibu" },
-      { n: "Pengajian 4S Ibu-ibu Daerah", k: "ibu_ibu" },
-      { n: "Pengajian Ibu-ibu Desa", k: "ibu_ibu" },
-      { n: "Pengajian Ibu-ibu Kelompok", k: "ibu_ibu" },
-      { n: "Pengajian Desa", k: "desa_umum" },
-      { n: "Pengajian Daerah Umum", k: "desa_umum" }
+      { n: "Pengajian Ibu-ibu Daerah", k: "ibu_ibu", onlyIbu: true },
+      { n: "Pengajian 4S Ibu-ibu Daerah", k: "ibu_ibu", onlyIbu: true },
+      { n: "Pengajian Ibu-ibu Desa", k: "ibu_ibu", onlyIbu: true },
+      { n: "Pengajian Ibu-ibu Kelompok", k: "ibu_ibu", onlyIbu: true },
+      { n: "Pengajian Desa", k: "desa_umum", onlyIbu: false },
+      { n: "Pengajian Daerah Umum", k: "desa_umum", onlyIbu: false }
     ];
+
     const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
     const S = { user: null, token: "", peserta: [], absensi: [], akun: [], view: "dashboard", ch: {} };
 
@@ -429,6 +473,21 @@
     const lockedDesa = () => (S.user?.desa && S.user.desa !== "Semua Desa") ? S.user.desa : "";
     const lockedKel = () => (S.user?.kelompok && S.user.kelompok !== "Semua Kelompok") ? S.user.kelompok : "";
     const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+    // Hanya Koordinator Kelompok yang boleh Tambah, Edit, Hapus Peserta
+    const canManagePeserta = () => S.user?.role === "koordinator" && S.user?.dapukan === "Koordinator Kelompok";
+
+    function normKat(k) {
+      const s = String(k || "").trim().toLowerCase();
+      if (s === "ibu" || s === "ibu_ibu" || s === "ibu-ibu") return "Ibu";
+      if (s === "bapak" || s === "desa_umum" || s === "umum") return "Bapak";
+      if (s === "muda-mudi" || s === "muda_mudi" || s === "muda mudi") return "Muda-mudi";
+      return k ? String(k).trim() : "-";
+    }
+
+    function isIbuOnlyPengajian(jenisNama) {
+      return !!JENIS.find(j => j.n === jenisNama)?.onlyIbu;
+    }
 
     function toast(msg, err = false) {
       const d = document.createElement("div");
@@ -448,13 +507,8 @@
 
     function toggleSidebar(show) {
       const sb = $("sidebar"), bd = $("mobileBackdrop");
-      if (show) {
-        sb.classList.remove("-translate-x-full");
-        bd.classList.remove("hidden");
-      } else {
-        sb.classList.add("-translate-x-full");
-        bd.classList.add("hidden");
-      }
+      if (show) { sb.classList.remove("-translate-x-full"); bd.classList.remove("hidden"); }
+      else { sb.classList.add("-translate-x-full"); bd.classList.add("hidden"); }
     }
 
     async function api(action, payload = {}, spin = true) {
@@ -497,12 +551,8 @@
       if (!u) return toast("Isi dan simpan URL WebApp terlebih dahulu.", true);
       const base = window.location.origin + window.location.pathname;
       const shareUrl = `${base}?api=${encodeURIComponent(u)}`;
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        toast("Link akses otomatis berhasil disalin!");
-      } catch {
-        prompt("Salin link akses otomatis ini:", shareUrl);
-      }
+      try { await navigator.clipboard.writeText(shareUrl); toast("Link akses otomatis berhasil disalin!"); }
+      catch { prompt("Salin link akses otomatis ini:", shareUrl); }
     }
     async function pingServer(notify = false) {
       if (!apiUrl()) return false;
@@ -578,7 +628,7 @@
     }
 
     function go(v) {
-      if (S.user.role === "admin" && v === "absen") return toast("Admin tidak memiliki akses input absensi.", true);
+      if (S.user.role === "admin" && v === "absen") return toast("Admin Daerah tidak memiliki akses input absensi.", true);
       S.view = v;
       toggleSidebar(false);
       document.querySelectorAll(".view").forEach(el => el.classList.add("hidden"));
@@ -598,8 +648,9 @@
     async function refreshData(notify = false) {
       try {
         const d = await api("getBootstrapData");
-        S.peserta = d.peserta || [];
-        S.absensi = d.absensi || [];
+        if (d.user) S.user = d.user;
+        S.peserta = (d.peserta || []).map(p => ({ ...p, kategori: normKat(p.kategori) }));
+        S.absensi = (d.absensi || []).map(a => ({ ...a, kategoriPeserta: normKat(a.kategoriPeserta) }));
         S.akun = d.akun || [];
         initFilters();
         renderActive();
@@ -621,7 +672,7 @@
 
     // ==================== HELPER DROPDOWN & BADGE ====================
     function allowedJenis() {
-      if (S.user.role === "admin") return JENIS;
+      if (S.user.role === "admin" || S.user.kategoriPengajian === "semua") return JENIS;
       return JENIS.filter(j => j.k === S.user.kategoriPengajian);
     }
     function setOptionsPreserve(el, html, fallback = "") {
@@ -659,9 +710,29 @@
         fillDesa(d, !ld, ld);
         fillKel(k, $(d).value, !lk, lk);
       });
-      $("absenNote").textContent = S.user.kategoriPengajian === "desa_umum"
-        ? "Akses: Pengajian Desa & Daerah Umum."
-        : "Akses: Pengajian Ibu-ibu (Daerah, 4S, Desa, Kelompok).";
+
+      // Hak akses CRUD Peserta: HANYA untuk Koordinator Kelompok
+      const allowCrud = canManagePeserta();
+      $("btnAddPeserta").classList.toggle("hidden", !allowCrud);
+      $("thPesertaAksi").classList.toggle("hidden", !allowCrud);
+      $("pesertaSubNote").textContent = allowCrud
+        ? `Kelola peserta (Bapak, Ibu, Muda-mudi) untuk ${S.user.desa} • ${S.user.kelompok}.`
+        : "Mode lihat saja (tambah, edit, dan hapus peserta hanya tersedia untuk Koordinator Kelompok).";
+
+      // Jika Koordinator Ibu-ibu, filter kategori peserta otomatis terkunci ke Ibu
+      const fpKat = $("fpKat");
+      if (S.user.kategoriPengajian === "ibu_ibu") {
+        fpKat.value = "Ibu";
+        fpKat.disabled = true;
+      } else {
+        fpKat.disabled = false;
+      }
+
+      $("absenNote").textContent = S.user.kategoriPengajian === "ibu_ibu"
+        ? "Akses: Pengajian Ibu-ibu (Daerah, 4S, Desa, Kelompok) — khusus peserta kategori Ibu."
+        : S.user.kategoriPengajian === "desa_umum"
+        ? "Akses: Pengajian Desa & Pengajian Daerah Umum — semua kategori (Bapak, Ibu, Muda-mudi)."
+        : "Akses: Semua jenis pengajian sesuai aturan kategori peserta.";
     }
 
     const badge = st => {
@@ -671,7 +742,10 @@
         Izin: "bg-sky-100 text-sky-800",
         Sakit: "bg-amber-100 text-amber-800",
         Alpa: "bg-red-100 text-red-800",
-        Nonaktif: "bg-slate-200 text-slate-600"
+        Nonaktif: "bg-slate-200 text-slate-600",
+        Bapak: "bg-slate-100 text-slate-800",
+        Ibu: "bg-pink-100 text-pink-800",
+        "Muda-mudi": "bg-indigo-100 text-indigo-800"
       }[st] || "bg-slate-100 text-slate-700";
       return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${cls}">${esc(st)}</span>`;
     };
@@ -689,16 +763,21 @@
       S.absensi.forEach(a => { if (c[a.status] !== undefined) c[a.status]++; });
       const tot = c.Hadir + c.Izin + c.Sakit + c.Alpa;
       const pct = tot ? ((c.Hadir / tot) * 100).toFixed(1) : "0.0";
+      const aktif = S.peserta.filter(p => p.status === "Aktif");
+      const nB = aktif.filter(p => p.kategori === "Bapak").length;
+      const nI = aktif.filter(p => p.kategori === "Ibu").length;
+      const nM = aktif.filter(p => p.kategori === "Muda-mudi").length;
+
       $("dashKpi").innerHTML =
-        kpiCard("Peserta Aktif", S.peserta.filter(p => p.status === "Aktif").length, "Total terdaftar") +
+        kpiCard("Peserta Aktif", aktif.length, `${nB} Bapak • ${nI} Ibu • ${nM} Muda-mudi`) +
         kpiCard("Persentase Hadir", pct + "%", `${c.Hadir} dari ${tot} sesi`) +
         kpiCard("Izin / Sakit", c.Izin + c.Sakit, `${c.Izin} Izin • ${c.Sakit} Sakit`, "border-t-sky-500") +
         kpiCard("Alpa", c.Alpa, "Perlu konfirmasi", "border-t-red-500");
 
       const rec = [...S.absensi].sort((a,b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 10);
       $("recentBody").innerHTML = rec.length
-        ? rec.map(r => `<tr><td class="p-3 whitespace-nowrap">${esc(r.tanggal)}</td><td class="p-3 font-semibold">${esc(r.jenisPengajian)}</td><td class="p-3">${esc(r.namaPeserta)}</td><td class="p-3 text-xs">${esc(r.desa)} • ${esc(r.kelompok)}</td><td class="p-3 text-center">${badge(r.status)}</td><td class="p-3 text-xs">${esc(r.diinputOleh)}</td></tr>`).join("")
-        : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data kehadiran.</td></tr>`;
+        ? rec.map(r => `<tr><td class="p-3 whitespace-nowrap">${esc(r.tanggal)}</td><td class="p-3 font-semibold">${esc(r.jenisPengajian)}</td><td class="p-3">${esc(r.namaPeserta)}</td><td class="p-3">${badge(r.kategoriPeserta)}</td><td class="p-3 text-xs">${esc(r.desa)} • ${esc(r.kelompok)}</td><td class="p-3 text-center">${badge(r.status)}</td><td class="p-3 text-xs">${esc(r.diinputOleh)}</td></tr>`).join("")
+        : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data kehadiran.</td></tr>`;
 
       const y = new Date().getFullYear(), mH = Array(12).fill(0), mO = Array(12).fill(0);
       S.absensi.forEach(a => {
@@ -723,12 +802,17 @@
     // ==================== 2. INPUT ABSENSI ====================
     function renderAbsenTable() {
       const tgl = $("aTgl").value, jenis = $("aJenis").value, desa = $("aDesa").value, kel = $("aKel").value;
-      const reqKat = JENIS.find(j => j.n === jenis)?.k;
+      const onlyIbu = isIbuOnlyPengajian(jenis);
+
+      $("absenKatBanner").textContent = onlyIbu
+        ? `Aturan ${jenis}: Khusus dihadiri peserta kategori Ibu.`
+        : `Aturan ${jenis}: Dihadiri semua kategori peserta (Bapak, Ibu, dan Muda-mudi).`;
+
       const list = S.peserta.filter(p =>
         p.status === "Aktif" &&
         (!desa || p.desa === desa) &&
         (!kel || p.kelompok === kel) &&
-        (reqKat !== "ibu_ibu" || p.kategori === "ibu_ibu")
+        (!onlyIbu || p.kategori === "Ibu")
       );
       const ex = {};
       S.absensi.filter(a => a.tanggal === tgl && a.jenisPengajian === jenis).forEach(a => ex[a.idPeserta] = a);
@@ -738,6 +822,7 @@
         return `<tr data-pid="${esc(p.id)}">
           <td class="p-3 text-center">${i + 1}</td>
           <td class="p-3 font-bold">${esc(p.namaLengkap)}</td>
+          <td class="p-3">${badge(p.kategori)}</td>
           <td class="p-3 text-xs">${esc(p.desa)} • ${esc(p.kelompok)}</td>
           <td class="p-3 text-center whitespace-nowrap">
             <div class="inline-flex gap-1">${["Hadir","Izin","Sakit","Alpa"].map(v =>
@@ -746,10 +831,12 @@
           </td>
           <td class="p-3"><input class="ket-in w-full min-w-[130px] px-2.5 py-1.5 border rounded-lg text-xs" value="${esc(ket)}" placeholder="Opsional..."/></td>
         </tr>`;
-      }).join("") : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada peserta aktif di filter ini.</td></tr>`;
+      }).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada peserta aktif yang sesuai filter &amp; aturan pengajian ini.</td></tr>`;
       $("absenSummary").textContent = `${list.length} peserta ditampilkan`;
     }
+
     function markAll(st) { document.querySelectorAll(`#absenBody input[value="${st}"]`).forEach(r => r.checked = true); }
+
     async function saveAbsen() {
       const rows = [...document.querySelectorAll("#absenBody tr[data-pid]")];
       if (!rows.length) return toast("Tidak ada peserta untuk disimpan.", true);
@@ -757,7 +844,8 @@
         const p = S.peserta.find(x => x.id === tr.dataset.pid);
         if (!p) return null;
         return {
-          idPeserta: p.id, namaPeserta: p.namaLengkap, desa: p.desa, kelompok: p.kelompok,
+          idPeserta: p.id, namaPeserta: p.namaLengkap, kategoriPeserta: p.kategori,
+          desa: p.desa, kelompok: p.kelompok,
           status: tr.querySelector("input:checked")?.value || "Hadir",
           keterangan: tr.querySelector(".ket-in").value.trim()
         };
@@ -768,6 +856,7 @@
         await refreshData(false);
       } catch (e) { toast(e.message, true); }
     }
+
     function openBuktiFromAbsen() {
       $("bTgl").value = $("aTgl").value;
       $("bJenis").value = $("aJenis").value;
@@ -777,62 +866,87 @@
       go("bukti");
     }
 
-    // ==================== 3. PESERTA ====================
+    // ==================== 3. PESERTA (CRUD HANYA KOORDINATOR KELOMPOK) ====================
     function renderPeserta() {
-      const d = $("fpDesa").value, k = $("fpKel").value, q = $("fpSearch").value.toLowerCase();
-      const list = S.peserta.filter(p => (!d || p.desa === d) && (!k || p.kelompok === k) && (!q || p.namaLengkap.toLowerCase().includes(q)));
+      const d = $("fpDesa").value, k = $("fpKel").value, kat = $("fpKat").value, q = $("fpSearch").value.toLowerCase();
+      const allowCrud = canManagePeserta();
+      const colSpan = allowCrud ? 7 : 6;
+      const list = S.peserta.filter(p =>
+        (!d || p.desa === d) &&
+        (!k || p.kelompok === k) &&
+        (!kat || p.kategori === kat) &&
+        (!q || p.namaLengkap.toLowerCase().includes(q))
+      );
+
       $("pesertaBody").innerHTML = list.length ? list.map((p, i) =>
         `<tr>
           <td class="p-3 text-center">${i + 1}</td>
           <td class="p-3 font-bold">${esc(p.namaLengkap)}</td>
-          <td class="p-3 text-xs">${p.kategori === "ibu_ibu" ? "Ibu-ibu" : "Umum"}</td>
+          <td class="p-3">${badge(p.kategori)}</td>
           <td class="p-3 text-xs">${esc(p.desa)} • ${esc(p.kelompok)}</td>
           <td class="p-3 text-xs">${esc(p.noHp || "-")}</td>
           <td class="p-3 text-center">${badge(p.status)}</td>
-          <td class="p-3 text-center whitespace-nowrap">
+          ${allowCrud ? `<td class="p-3 text-center whitespace-nowrap">
             <button type="button" onclick="openPesertaModal('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg border text-xs font-bold mr-1 hover:bg-slate-50">Edit</button>
             <button type="button" onclick="delPeserta('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200">Hapus</button>
-          </td>
+          </td>` : ""}
         </tr>`
-      ).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada data peserta.</td></tr>`;
+      ).join("") : `<tr><td colspan="${colSpan}" class="p-6 text-center text-slate-400">Belum ada data peserta.</td></tr>`;
     }
+
     function openPesertaModal(id = "") {
+      if (!canManagePeserta()) {
+        return toast("Hanya Koordinator Kelompok yang dapat menambah atau mengubah data peserta.", true);
+      }
       const ld = lockedDesa(), lk = lockedKel();
       fillDesa("mpDesa", false, ld);
-      $("mpKat").disabled = S.user.role === "koordinator";
+      fillKel("mpKel", ld, false, lk);
+
       if (id) {
         const p = S.peserta.find(x => x.id === id);
         if (!p) return;
         $("mpTitle").textContent = "Edit Peserta";
-        $("mpId").value = p.id; $("mpNama").value = p.namaLengkap; $("mpKat").value = p.kategori;
-        $("mpHp").value = p.noHp; $("mpDesa").value = p.desa;
-        fillKel("mpKel", p.desa, false, lk); $("mpKel").value = p.kelompok;
+        $("mpId").value = p.id;
+        $("mpNama").value = p.namaLengkap;
+        $("mpKat").value = ["Bapak","Ibu","Muda-mudi"].includes(p.kategori) ? p.kategori : "Bapak";
+        $("mpHp").value = p.noHp;
         $("mpStatus").value = p.status;
       } else {
         $("mpTitle").textContent = "Tambah Peserta";
-        $("mpId").value = ""; $("mpNama").value = ""; $("mpHp").value = ""; $("mpStatus").value = "Aktif";
-        if (S.user.role === "koordinator") $("mpKat").value = S.user.kategoriPengajian;
-        fillKel("mpKel", $("mpDesa").value, false, lk);
+        $("mpId").value = "";
+        $("mpNama").value = "";
+        $("mpKat").value = "Bapak";
+        $("mpHp").value = "";
+        $("mpStatus").value = "Aktif";
       }
       openModal("modalPeserta");
     }
+
     async function savePeserta(e) {
       e.preventDefault();
+      if (!canManagePeserta()) return toast("Akses ditolak.", true);
       try {
         await api("savePeserta", {
-          id: $("mpId").value, namaLengkap: $("mpNama").value.trim(), kategori: $("mpKat").value,
-          noHp: $("mpHp").value.trim(), desa: $("mpDesa").value, kelompok: $("mpKel").value, status: $("mpStatus").value
+          id: $("mpId").value,
+          namaLengkap: $("mpNama").value.trim(),
+          kategori: $("mpKat").value,
+          noHp: $("mpHp").value.trim(),
+          desa: $("mpDesa").value,
+          kelompok: $("mpKel").value,
+          status: $("mpStatus").value
         });
         closeModal("modalPeserta"); toast("Peserta berhasil disimpan."); await refreshData(false);
       } catch (err) { toast(err.message, true); }
     }
+
     async function delPeserta(id) {
+      if (!canManagePeserta()) return toast("Akses ditolak.", true);
       if (!confirm("Hapus peserta ini?")) return;
       try { await api("deletePeserta", { id }); toast("Peserta dihapus."); await refreshData(false); }
       catch (e) { toast(e.message, true); }
     }
 
-    // ==================== 4. AKUN (ADMIN) ====================
+    // ==================== 4. AKUN (KHUSUS ADMIN) ====================
     function renderAkun() {
       const rf = $("faRole").value, q = $("faSearch").value.toLowerCase();
       const list = S.akun.filter(a => (!rf || a.role === rf) && (!q || a.username.toLowerCase().includes(q) || a.namaLengkap.toLowerCase().includes(q)));
@@ -851,6 +965,7 @@
         </tr>`
       ).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada akun ditemukan.</td></tr>`;
     }
+
     function openAkunModal(id = "") {
       $("maId").value = id; $("maPass").value = "";
       if (id) {
@@ -868,17 +983,29 @@
       }
       openModal("modalAkun");
     }
+
     function onMaRole(pd = "", pDesa = "", pKel = "") {
       const r = $("maRole").value;
       $("maExtra").classList.toggle("hidden", r === "admin");
       if (r === "admin") return;
       const opts = r === "koordinator"
-        ? ["Koordinator Ibu-ibu Daerah","Koordinator Ibu-ibu Desa","Koordinator Ibu-ibu Kelompok","Koordinator Desa"]
-        : ["Peserta Ibu-ibu","Peserta Umum (Desa/Daerah)"];
+        ? [
+            "Koordinator Kelompok",
+            "Koordinator Desa",
+            "Koordinator Ibu-ibu Daerah",
+            "Koordinator Ibu-ibu Desa",
+            "Koordinator Ibu-ibu Kelompok"
+          ]
+        : [
+            "Peserta Bapak",
+            "Peserta Ibu",
+            "Peserta Muda-mudi"
+          ];
       $("maDap").innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join("");
       if (pd && opts.includes(pd)) $("maDap").value = pd;
       onMaDap(pDesa, pKel);
     }
+
     function onMaDap(pDesa = "", pKel = "") {
       const d = $("maDap").value;
       if (d === "Koordinator Ibu-ibu Daerah") {
@@ -890,6 +1017,7 @@
       if (pDesa && WILAYAH[pDesa]) $("maDesa").value = pDesa;
       onMaDesa(pKel);
     }
+
     function onMaDesa(pKel = "") {
       const d = $("maDap").value;
       if (d === "Koordinator Desa" || d === "Koordinator Ibu-ibu Desa") {
@@ -900,6 +1028,7 @@
       $("maKel").innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join("");
       if (pKel && list.includes(pKel)) $("maKel").value = pKel;
     }
+
     async function saveAkun(e) {
       e.preventDefault();
       const id = $("maId").value, pass = $("maPass").value;
@@ -908,7 +1037,15 @@
       }
       const role = $("maRole").value;
       const dapukan = role === "admin" ? "Admin Daerah" : $("maDap").value;
-      const kategoriPengajian = role === "admin" ? "semua" : (dapukan.includes("Ibu-ibu") ? "ibu_ibu" : "desa_umum");
+      let kategoriPengajian = "semua";
+      if (role === "koordinator") {
+        if (dapukan.includes("Ibu-ibu")) kategoriPengajian = "ibu_ibu";
+        else if (dapukan === "Koordinator Desa") kategoriPengajian = "desa_umum";
+        else kategoriPengajian = "semua"; // Koordinator Kelompok
+      } else if (role === "peserta") {
+        kategoriPengajian = dapukan === "Peserta Ibu" ? "semua" : "desa_umum";
+      }
+
       try {
         await api("saveAccount", {
           id, username: $("maUser").value.trim(), password: pass, namaLengkap: $("maNama").value.trim(),
@@ -917,9 +1054,10 @@
           kelompok: role === "admin" ? "Semua Kelompok" : $("maKel").value,
           noHp: $("maHp").value.trim(), status: $("maStatus").value
         });
-        closeModal("modalAkun"); toast("Akun berhasil disimpan."); await refreshData(false);
+        closeModal("modalAkun"); toast("Akun berhasil disimpan ke Spreadsheet."); await refreshData(false);
       } catch (err) { toast(err.message, true); }
     }
+
     async function delAkun(id) {
       if (!confirm("Hapus akun ini?")) return;
       try { await api("deleteAccount", { id }); toast("Akun dihapus."); await refreshData(false); }
@@ -930,19 +1068,25 @@
     function calcRekap() {
       const tipe = $("rTipe").value, bln = +$("rBulan").value, thn = +$("rTahun").value;
       const jns = $("rJenis").value, d = $("rDesa").value, k = $("rKel").value;
-      const reqKat = JENIS.find(j => j.n === jns)?.k;
+      const onlyIbu = jns ? isIbuOnlyPengajian(jns) : (S.user.kategoriPengajian === "ibu_ibu");
       const map = {};
+
       S.peserta.filter(p =>
         p.status === "Aktif" &&
         (!d || p.desa === d) && (!k || p.kelompok === k) &&
-        (reqKat !== "ibu_ibu" || p.kategori === "ibu_ibu")
-      ).forEach(p => map[p.id] = { nama: p.namaLengkap, desa: p.desa, kelompok: p.kelompok, H: 0, I: 0, S: 0, A: 0 });
+        (!onlyIbu || p.kategori === "Ibu")
+      ).forEach(p => {
+        map[p.id] = { nama: p.namaLengkap, kategori: p.kategori, desa: p.desa, kelompok: p.kelompok, H: 0, I: 0, S: 0, A: 0 };
+      });
 
       S.absensi.filter(a =>
         a.tahun === thn && (tipe === "tahunan" || a.bulan === bln) &&
         (!jns || a.jenisPengajian === jns) && (!d || a.desa === d) && (!k || a.kelompok === k)
       ).forEach(a => {
-        if (!map[a.idPeserta]) map[a.idPeserta] = { nama: a.namaPeserta, desa: a.desa, kelompok: a.kelompok, H: 0, I: 0, S: 0, A: 0 };
+        if (!map[a.idPeserta]) {
+          if (onlyIbu && a.kategoriPeserta !== "Ibu") return;
+          map[a.idPeserta] = { nama: a.namaPeserta, kategori: a.kategoriPeserta, desa: a.desa, kelompok: a.kelompok, H: 0, I: 0, S: 0, A: 0 };
+        }
         const code = a.status ? a.status[0] : "";
         if (["H","I","S","A"].includes(code)) map[a.idPeserta][code]++;
       });
@@ -969,11 +1113,11 @@
       const d = calcRekap();
       $("rMeta").textContent = `Periode: ${d.periode} | ${d.jenisPengajian} | ${d.desa} (${d.kelompok}) | Rata-rata Hadir: ${d.avgPct}`;
       $("rekapBody").innerHTML = d.rows.length
-        ? d.rows.map((r, i) => `<tr><td class="p-2.5 text-center">${i + 1}</td><td class="p-2.5 font-bold">${esc(r.nama)}</td><td class="p-2.5">${esc(r.desa)}</td><td class="p-2.5">${esc(r.kelompok)}</td><td class="p-2.5 text-center">${r.H}</td><td class="p-2.5 text-center">${r.I}</td><td class="p-2.5 text-center">${r.S}</td><td class="p-2.5 text-center">${r.A}</td><td class="p-2.5 text-center font-bold">${r.persen}%</td></tr>`).join("")
-        : `<tr><td colspan="9" class="p-6 text-center text-slate-400">Tidak ada data pada filter ini.</td></tr>`;
+        ? d.rows.map((r, i) => `<tr><td class="p-2.5 text-center">${i + 1}</td><td class="p-2.5 font-bold">${esc(r.nama)}</td><td class="p-2.5">${badge(r.kategori)}</td><td class="p-2.5">${esc(r.desa)}</td><td class="p-2.5">${esc(r.kelompok)}</td><td class="p-2.5 text-center">${r.H}</td><td class="p-2.5 text-center">${r.I}</td><td class="p-2.5 text-center">${r.S}</td><td class="p-2.5 text-center">${r.A}</td><td class="p-2.5 text-center font-bold">${r.persen}%</td></tr>`).join("")
+        : `<tr><td colspan="10" class="p-6 text-center text-slate-400">Tidak ada data pada filter ini.</td></tr>`;
 
       $("rekapFoot").innerHTML = d.rows.length
-        ? `<tr><td colspan="4" class="p-2.5 text-right">TOTAL KESELURUHAN (${d.rows.length} Peserta)</td><td class="p-2.5 text-center">${d.totals.H}</td><td class="p-2.5 text-center">${d.totals.I}</td><td class="p-2.5 text-center">${d.totals.S}</td><td class="p-2.5 text-center">${d.totals.A}</td><td class="p-2.5 text-center">${d.avgPct}</td></tr>`
+        ? `<tr><td colspan="5" class="p-2.5 text-right">TOTAL KESELURUHAN (${d.rows.length} Peserta)</td><td class="p-2.5 text-center">${d.totals.H}</td><td class="p-2.5 text-center">${d.totals.I}</td><td class="p-2.5 text-center">${d.totals.S}</td><td class="p-2.5 text-center">${d.totals.A}</td><td class="p-2.5 text-center">${d.avgPct}</td></tr>`
         : "";
 
       const top = d.rows.slice(0, 15);
@@ -1022,8 +1166,8 @@
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-emerald-50 text-xs uppercase"><tr><th class="p-2.5 text-center w-12">No</th><th class="p-2.5">Nama Peserta</th><th class="p-2.5">Wilayah</th><th class="p-2.5 text-center">Status</th><th class="p-2.5">Keterangan</th></tr></thead>
-            <tbody class="divide-y">${list.length ? list.map((r, i) => `<tr><td class="p-2.5 text-center">${i + 1}</td><td class="p-2.5 font-bold">${esc(r.namaPeserta)}</td><td class="p-2.5 text-xs">${esc(r.desa)} • ${esc(r.kelompok)}</td><td class="p-2.5 text-center">${badge(r.status)}</td><td class="p-2.5 text-xs">${esc(r.keterangan || "-")}</td></tr>`).join("") : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data kehadiran pada tanggal ini.</td></tr>`}</tbody>
+            <thead class="bg-emerald-50 text-xs uppercase"><tr><th class="p-2.5 text-center w-12">No</th><th class="p-2.5">Nama Peserta</th><th class="p-2.5">Kategori</th><th class="p-2.5">Wilayah</th><th class="p-2.5 text-center">Status</th><th class="p-2.5">Keterangan</th></tr></thead>
+            <tbody class="divide-y">${list.length ? list.map((r, i) => `<tr><td class="p-2.5 text-center">${i + 1}</td><td class="p-2.5 font-bold">${esc(r.namaPeserta)}</td><td class="p-2.5">${badge(r.kategoriPeserta)}</td><td class="p-2.5 text-xs">${esc(r.desa)} • ${esc(r.kelompok)}</td><td class="p-2.5 text-center">${badge(r.status)}</td><td class="p-2.5 text-xs">${esc(r.keterangan || "-")}</td></tr>`).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data kehadiran pada tanggal ini.</td></tr>`}</tbody>
           </table>
         </div>
         <div class="grid grid-cols-2 text-center text-xs mt-10">
@@ -1064,13 +1208,11 @@
 
     // ==================== BOOTSTRAP ====================
     document.addEventListener("DOMContentLoaded", async () => {
-      // Sinkronkan URL bawaan terbaru agar cache browser lama ikut terperbarui
       if (WEBAPP_URL && localStorage.getItem("ap_default_url") !== WEBAPP_URL) {
         localStorage.setItem("ap_url", WEBAPP_URL);
         localStorage.setItem("ap_default_url", WEBAPP_URL);
       }
 
-      // Deteksi otomatis URL WebApp dari parameter link (?api=...)
       const params = new URLSearchParams(window.location.search);
       const apiParam = params.get("api");
       if (apiParam && apiParam.startsWith("https://script.google.com/")) {
