@@ -405,9 +405,8 @@
   </div>
 
   <script>
-    // OPSIONAL: Tempel URL WebApp (/exec) di sini jika ingin permanen untuk semua pengguna.
-    // Jika dibiarkan kosong, Anda tetap bisa mengaturnya langsung dari tombol "Atur URL" di layar login!
-    const WEBAPP_URL = "";
+    // URL WebApp Google Apps Script yang tertanam permanen untuk semua pengguna
+    const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwvEKNj7c34jYJRxvK2qq1Cky_wvplmCGtWwF1VtP_iV8a-Mf6pEZFkX6VOlUpNrAec-A/exec";
 
     const WILAYAH = {
       "Desa Timur": ["MOODU", "BATUDAA", "LIMBOTO", "PALMA", "TAPA", "LEKOBALO"],
@@ -1065,6 +1064,12 @@
 
     // ==================== BOOTSTRAP ====================
     document.addEventListener("DOMContentLoaded", async () => {
+      // Sinkronkan URL bawaan terbaru agar cache browser lama ikut terperbarui
+      if (WEBAPP_URL && localStorage.getItem("ap_default_url") !== WEBAPP_URL) {
+        localStorage.setItem("ap_url", WEBAPP_URL);
+        localStorage.setItem("ap_default_url", WEBAPP_URL);
+      }
+
       // Deteksi otomatis URL WebApp dari parameter link (?api=...)
       const params = new URLSearchParams(window.location.search);
       const apiParam = params.get("api");
