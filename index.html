@@ -159,40 +159,83 @@
         </section>
 
         <!-- 2. INPUT KEHADIRAN (Koordinator & Peserta - Diblokir untuk Admin) -->
-        <section id="v-absen" class="view hidden bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
-          <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-emerald-50">
-            <div>
-              <h3 class="font-extrabold text-emerald-950">Input Kehadiran Peserta</h3>
-              <p id="absenNote" class="text-xs text-slate-500">Tersimpan langsung ke Google Spreadsheet.</p>
+        <section id="v-absen" class="view hidden space-y-5">
+          <div class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-emerald-50">
+              <div>
+                <h3 class="font-extrabold text-emerald-950">Input Kehadiran Peserta</h3>
+                <p id="absenNote" class="text-xs text-slate-500">Mendukung pengisian paralel/bersamaan dari dua akun berbeda (misal korkel &amp; koribu) pada tanggal &amp; jenis pengajian yang sama.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnDeleteCurrentBatch" type="button" onclick="deleteCurrentBatch()" class="hidden px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold hover:bg-red-100">&#128465; Hapus Rombongan Ini</button>
+                <button type="button" onclick="markAll('Hadir')" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50">&#10004; Semua Hadir</button>
+                <button type="button" onclick="saveAbsen()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128190; Simpan ke Spreadsheet</button>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="markAll('Hadir')" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50">&#10004; Semua Hadir</button>
-              <button type="button" onclick="saveAbsen()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128190; Simpan ke Spreadsheet</button>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div><label class="text-xs font-bold text-emerald-900">Tanggal</label><input id="aTgl" type="date" onchange="renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+              <div><label class="text-xs font-bold text-emerald-900">Jenis Pengajian</label><select id="aJenis" onchange="renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
+              <div><label class="text-xs font-bold text-emerald-900">Desa</label><select id="aDesa" onchange="fillKel('aKel',this.value,true,lockedKel());renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
+              <div><label class="text-xs font-bold text-emerald-900">Kelompok</label><select id="aKel" onchange="renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
+              <div>
+                <label class="text-xs font-bold text-emerald-900">Filter Kategori Peserta</label>
+                <select id="aKat" onchange="renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                  <option value="">Semua Kategori</option>
+                  <option value="non_ibu">Bapak &amp; Muda-mudi</option>
+                  <option value="Bapak">Bapak saja</option>
+                  <option value="Ibu">Ibu saja</option>
+                  <option value="Muda-mudi">Muda-mudi saja</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div id="absenKatBanner" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-100 text-xs font-semibold text-emerald-900"></div>
+              <div id="absenSyncInfo" class="hidden px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900"></div>
+            </div>
+
+            <div class="overflow-x-auto border rounded-xl">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
+                  <tr><th class="p-3 text-center w-12">No</th><th class="p-3">Nama Peserta</th><th class="p-3">Kategori</th><th class="p-3">Wilayah</th><th class="p-3 text-center">Checklist (H / I / S / A)</th><th class="p-3">Keterangan</th></tr>
+                </thead>
+                <tbody id="absenBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+              <span id="absenSummary" class="text-xs font-bold text-emerald-800"></span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openBuktiFromAbsen()" class="px-3.5 py-2 rounded-xl border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50">&#128424; Cetak Bukti</button>
+                <button type="button" onclick="saveAbsen()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128190; Simpan Absensi</button>
+              </div>
             </div>
           </div>
 
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div><label class="text-xs font-bold text-emerald-900">Tanggal</label><input id="aTgl" type="date" onchange="renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="text-xs font-bold text-emerald-900">Jenis Pengajian</label><select id="aJenis" onchange="renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
-            <div><label class="text-xs font-bold text-emerald-900">Desa</label><select id="aDesa" onchange="fillKel('aKel',this.value,true,lockedKel());renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
-            <div><label class="text-xs font-bold text-emerald-900">Kelompok</label><select id="aKel" onchange="renderAbsenTable()" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
-          </div>
-
-          <div id="absenKatBanner" class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-100 text-xs font-semibold text-emerald-900"></div>
-
-          <div class="overflow-x-auto border rounded-xl">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
-                <tr><th class="p-3 text-center w-12">No</th><th class="p-3">Nama Peserta</th><th class="p-3">Kategori</th><th class="p-3">Wilayah</th><th class="p-3 text-center">Checklist (H / I / S / A)</th><th class="p-3">Keterangan</th></tr>
-              </thead>
-              <tbody id="absenBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-          <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
-            <span id="absenSummary" class="text-xs font-bold text-emerald-800"></span>
-            <div class="flex gap-2">
-              <button type="button" onclick="openBuktiFromAbsen()" class="px-3.5 py-2 rounded-xl border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50">&#128424; Cetak Bukti</button>
-              <button type="button" onclick="saveAbsen()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128190; Simpan Absensi</button>
+          <!-- Daftar Rombongan Pengajian Tersimpan (Koordinator) -->
+          <div id="batchManagerCard" class="bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-emerald-50">
+              <div>
+                <h3 class="font-extrabold text-emerald-950">Daftar Rombongan Pengajian Tersimpan</h3>
+                <p class="text-xs text-slate-500">Klik <strong>Muat</strong> untuk mengedit kembali atau <strong>Hapus Rombongan</strong> untuk menghapus 1 sesi rombongan pengajian sekaligus.</p>
+              </div>
+              <input id="batchSearch" oninput="renderBatchList('batchListBody','batchSearch',true)" placeholder="Cari tanggal / pengajian / kelompok..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64" />
+            </div>
+            <div class="overflow-x-auto border rounded-xl">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
+                  <tr>
+                    <th class="p-3">Tanggal</th>
+                    <th class="p-3">Jenis Pengajian</th>
+                    <th class="p-3">Wilayah</th>
+                    <th class="p-3 text-center">Jumlah</th>
+                    <th class="p-3 text-center">Rekap (H/I/S/A)</th>
+                    <th class="p-3">Diinput Oleh</th>
+                    <th class="p-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="batchListBody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -261,7 +304,7 @@
         <section id="v-rekap" class="view hidden space-y-5">
           <div class="no-print bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3">
-              <div><h3 class="font-extrabold text-emerald-950">Rekapan &amp; Laporan Resmi Google Docs</h3><p class="text-xs text-slate-500">Filter per bulan atau per tahun, lihat grafik, lalu buat Google Docs otomatis.</p></div>
+              <div><h3 class="font-extrabold text-emerald-950">Rekapan &amp; Laporan Resmi Google Docs</h3><p class="text-xs text-slate-500">Pantau persentase kehadiran setiap kelompok (1 sesi pengajian, 1 bulan, dan selama setahun), grafik, lalu ekspor Google Docs.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="generateGDoc()" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600">&#128196; Buat Laporan GDoc</button>
                 <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128424; Cetak / PDF</button>
@@ -269,14 +312,59 @@
             </div>
             <div class="grid sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <select id="rTipe" onchange="document.getElementById('rBulan').classList.toggle('hidden',this.value==='tahunan');renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"><option value="bulanan">Per Bulan</option><option value="tahunan">Per Tahun</option></select>
-              <select id="rBulan" onchange="renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
-              <select id="rTahun" onchange="renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
-              <select id="rJenis" onchange="renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
-              <select id="rDesa" onchange="fillKel('rKel',this.value,true,lockedKel());renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
-              <select id="rKel" onchange="renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="rBulan" onchange="populateRekapSessionDates();renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="rTahun" onchange="populateRekapSessionDates();renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="rJenis" onchange="populateRekapSessionDates();renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="rDesa" onchange="fillKel('rKel',this.value,true,lockedKel());populateRekapSessionDates();renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+              <select id="rKel" onchange="populateRekapSessionDates();renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
             </div>
             <input id="rCatatan" placeholder="Catatan evaluasi koordinator (opsional, ikut masuk ke laporan Google Docs)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <div id="gdocBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm"></div>
+          </div>
+
+          <!-- PERSENTASE KEHADIRAN SETIAP KELOMPOK (1 SESI / JENIS PENGAJIAN, 1 BULAN, & SETAHUN) -->
+          <div class="print-card bg-white rounded-2xl p-5 sm:p-6 border border-emerald-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-emerald-100 pb-3">
+              <div>
+                <h3 class="font-extrabold text-emerald-950">Persentase Kehadiran Setiap Kelompok (1 Jenis Pengajian, 1 Bulan &amp; Setahun)</h3>
+                <p id="kelSummaryMeta" class="text-xs font-semibold text-emerald-800 mt-0.5">-</p>
+              </div>
+              <div class="no-print flex items-center gap-2">
+                <label class="text-xs font-bold text-slate-600">Tanggal 1 Sesi:</label>
+                <select id="rTanggalSesi" onchange="renderRekap()" class="px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-950 text-xs font-bold"></select>
+              </div>
+            </div>
+
+            <div class="no-print h-64">
+              <canvas id="chKelompok"></canvas>
+            </div>
+
+            <div class="overflow-x-auto border rounded-xl">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
+                  <tr>
+                    <th rowspan="2" class="p-2.5 text-center border-r border-emerald-200">No</th>
+                    <th rowspan="2" class="p-2.5 border-r border-emerald-200">Desa</th>
+                    <th rowspan="2" class="p-2.5 border-r border-emerald-200">Kelompok</th>
+                    <th colspan="2" id="thKelSesi" class="p-2 text-center bg-sky-100/80 text-sky-950 border-r border-emerald-200">1 Sesi Pengajian</th>
+                    <th colspan="3" id="thKelBulan" class="p-2 text-center bg-emerald-100/80 border-r border-emerald-200">1 Bulan</th>
+                    <th colspan="3" id="thKelTahun" class="p-2 text-center bg-amber-100/70 text-amber-950">Selama Setahun</th>
+                  </tr>
+                  <tr>
+                    <th class="p-2 text-center bg-sky-50/70">Hadir/Tot</th>
+                    <th class="p-2 text-center bg-sky-50/70 border-r border-emerald-200">% Sesi</th>
+                    <th class="p-2 text-center bg-emerald-50">Sesi</th>
+                    <th class="p-2 text-center bg-emerald-50">Hadir/Tot</th>
+                    <th class="p-2 text-center bg-emerald-50 border-r border-emerald-200">% Bulan</th>
+                    <th class="p-2 text-center bg-amber-50/70">Sesi</th>
+                    <th class="p-2 text-center bg-amber-50/70">Hadir/Tot</th>
+                    <th class="p-2 text-center bg-amber-50/70">% Tahun</th>
+                  </tr>
+                </thead>
+                <tbody id="kelRekapBody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="kelRekapFoot" class="bg-emerald-50/80 font-bold text-emerald-950"></tfoot>
+              </table>
+            </div>
           </div>
 
           <div class="no-print bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm">
@@ -286,7 +374,7 @@
 
           <div class="print-card bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm">
             <div class="text-center border-b-2 border-emerald-700 pb-3 mb-4">
-              <h2 class="text-lg font-extrabold text-emerald-900">LAPORAN REKAPITULASI KEHADIRAN PENGAJIAN</h2>
+              <h2 class="text-lg font-extrabold text-emerald-900">LAPORAN REKAPITULASI KEHADIRAN PESERTA PENGAJIAN</h2>
               <p id="rMeta" class="text-xs font-semibold text-slate-600 mt-1"></p>
             </div>
             <div class="overflow-x-auto">
@@ -296,6 +384,33 @@
                 </thead>
                 <tbody id="rekapBody" class="divide-y divide-slate-100"></tbody>
                 <tfoot id="rekapFoot" class="bg-emerald-50/70 font-bold text-emerald-950"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Kelola / Hapus 1 Rombongan Pengajian (Dapat diakses Admin & Koordinator) -->
+          <div id="rekapBatchCard" class="no-print bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-emerald-50">
+              <div>
+                <h3 class="font-extrabold text-emerald-950">Kelola &amp; Hapus 1 Rombongan Pengajian</h3>
+                <p class="text-xs text-slate-500">Menghapus seluruh catatan kehadiran pada 1 sesi rombongan (Tanggal + Jenis Pengajian + Kelompok).</p>
+              </div>
+              <input id="rekapBatchSearch" oninput="renderBatchList('rekapBatchBody','rekapBatchSearch',false)" placeholder="Cari tanggal / pengajian / kelompok..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64" />
+            </div>
+            <div class="overflow-x-auto border rounded-xl">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
+                  <tr>
+                    <th class="p-3">Tanggal</th>
+                    <th class="p-3">Jenis Pengajian</th>
+                    <th class="p-3">Wilayah</th>
+                    <th class="p-3 text-center">Jumlah</th>
+                    <th class="p-3 text-center">Rekap (H/I/S/A)</th>
+                    <th class="p-3">Diinput Oleh</th>
+                    <th class="p-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapBatchBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
@@ -453,8 +568,6 @@
       "Desa Selatan": ["BONGO", "HARAPAN", "RAJAWALI", "PANGEA", "PAGUAT"]
     };
 
-    // Pengajian Ibu-ibu (Daerah, 4S, Desa, Kelompok) -> khusus peserta kategori "Ibu"
-    // Pengajian Desa & Daerah Umum -> semua kategori (Bapak, Ibu, Muda-mudi)
     const JENIS = [
       { n: "Pengajian Ibu-ibu Daerah", k: "ibu_ibu", onlyIbu: true },
       { n: "Pengajian 4S Ibu-ibu Daerah", k: "ibu_ibu", onlyIbu: true },
@@ -474,7 +587,6 @@
     const lockedKel = () => (S.user?.kelompok && S.user.kelompok !== "Semua Kelompok") ? S.user.kelompok : "";
     const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-    // Hanya Koordinator Kelompok yang boleh Tambah, Edit, Hapus Peserta
     const canManagePeserta = () => S.user?.role === "koordinator" && S.user?.dapukan === "Koordinator Kelompok";
 
     function normKat(k) {
@@ -494,7 +606,7 @@
       d.className = `px-4 py-3 rounded-xl text-xs font-bold text-white shadow-lg ${err ? "bg-red-600" : "bg-emerald-800"}`;
       d.textContent = msg;
       $("toastBox").appendChild(d);
-      setTimeout(() => d.remove(), 3800);
+      setTimeout(() => d.remove(), 4500);
     }
 
     const openModal = id => $(id).classList.remove("hidden");
@@ -661,10 +773,10 @@
     function renderActive() {
       ({
         dashboard: renderDash,
-        absen: renderAbsenTable,
+        absen: () => { renderAbsenTable(); renderBatchList("batchListBody", "batchSearch", true); },
         peserta: renderPeserta,
         akun: renderAkun,
-        rekap: renderRekap,
+        rekap: () => { populateRekapSessionDates(); renderRekap(); renderBatchList("rekapBatchBody", "rekapBatchSearch", false); },
         bukti: renderBukti,
         pribadi: renderPribadi
       })[S.view]?.();
@@ -672,7 +784,7 @@
 
     // ==================== HELPER DROPDOWN & BADGE ====================
     function allowedJenis() {
-      if (S.user.role === "admin" || S.user.kategoriPengajian === "semua") return JENIS;
+      if (S.user.role === "admin" || S.user.kategoriPengajian === "semua" || S.user.kategoriPengajian === "ibu_ibu") return JENIS;
       return JENIS.filter(j => j.k === S.user.kategoriPengajian);
     }
     function setOptionsPreserve(el, html, fallback = "") {
@@ -711,7 +823,6 @@
         fillKel(k, $(d).value, !lk, lk);
       });
 
-      // Hak akses CRUD Peserta: HANYA untuk Koordinator Kelompok
       const allowCrud = canManagePeserta();
       $("btnAddPeserta").classList.toggle("hidden", !allowCrud);
       $("thPesertaAksi").classList.toggle("hidden", !allowCrud);
@@ -719,20 +830,23 @@
         ? `Kelola peserta (Bapak, Ibu, Muda-mudi) untuk ${S.user.desa} • ${S.user.kelompok}.`
         : "Mode lihat saja (tambah, edit, dan hapus peserta hanya tersedia untuk Koordinator Kelompok).";
 
-      // Jika Koordinator Ibu-ibu, filter kategori peserta otomatis terkunci ke Ibu
-      const fpKat = $("fpKat");
+      $("batchManagerCard").classList.toggle("hidden", S.user.role === "peserta");
+      $("rekapBatchCard").classList.toggle("hidden", S.user.role === "peserta");
+
+      const fpKat = $("fpKat"), aKat = $("aKat");
       if (S.user.kategoriPengajian === "ibu_ibu") {
-        fpKat.value = "Ibu";
-        fpKat.disabled = true;
+        fpKat.value = "Ibu"; fpKat.disabled = true;
+        aKat.value = "Ibu"; aKat.disabled = true;
       } else {
         fpKat.disabled = false;
+        aKat.disabled = false;
       }
 
       $("absenNote").textContent = S.user.kategoriPengajian === "ibu_ibu"
-        ? "Akses: Pengajian Ibu-ibu (Daerah, 4S, Desa, Kelompok) — khusus peserta kategori Ibu."
+        ? "Akses: Khusus peserta kategori Ibu pada semua pengajian (dapat diisi bersamaan dengan Koordinator Kelompok pada tanggal & jenis pengajian yang sama)."
         : S.user.kategoriPengajian === "desa_umum"
-        ? "Akses: Pengajian Desa & Pengajian Daerah Umum — semua kategori (Bapak, Ibu, Muda-mudi)."
-        : "Akses: Semua jenis pengajian sesuai aturan kategori peserta.";
+        ? "Akses: Pengajian Desa & Daerah Umum — semua kategori (dapat difilter per kategori untuk pengisian bersama)."
+        : "Akses: Semua jenis pengajian. Gunakan Filter Kategori jika mengisi bersamaan dengan Koordinator Ibu-ibu.";
     }
 
     const badge = st => {
@@ -799,43 +913,82 @@
       });
     }
 
-    // ==================== 2. INPUT ABSENSI ====================
+    // ==================== 2. INPUT ABSENSI & ROMBONGAN ====================
+    function markRowTouched(el) {
+      const tr = el.closest("tr[data-pid]");
+      if (tr) tr.dataset.touched = "1";
+    }
+
     function renderAbsenTable() {
       const tgl = $("aTgl").value, jenis = $("aJenis").value, desa = $("aDesa").value, kel = $("aKel").value;
-      const onlyIbu = isIbuOnlyPengajian(jenis);
+      const katFilter = $("aKat").value;
+      const onlyIbu = isIbuOnlyPengajian(jenis) || S.user.kategoriPengajian === "ibu_ibu";
 
       $("absenKatBanner").textContent = onlyIbu
-        ? `Aturan ${jenis}: Khusus dihadiri peserta kategori Ibu.`
-        : `Aturan ${jenis}: Dihadiri semua kategori peserta (Bapak, Ibu, dan Muda-mudi).`;
+        ? `Aturan ${jenis}: Menampilkan peserta kategori Ibu.`
+        : `Aturan ${jenis}: Dihadiri semua kategori (Bapak, Ibu, Muda-mudi). Tip: pilih "Bapak & Muda-mudi" jika Koribu sedang mengisi peserta Ibu secara bersamaan.`;
 
-      const list = S.peserta.filter(p =>
-        p.status === "Aktif" &&
-        (!desa || p.desa === desa) &&
-        (!kel || p.kelompok === kel) &&
-        (!onlyIbu || p.kategori === "Ibu")
-      );
+      const list = S.peserta.filter(p => {
+        if (p.status !== "Aktif") return false;
+        if (desa && p.desa !== desa) return false;
+        if (kel && p.kelompok !== kel) return false;
+        if (onlyIbu && p.kategori !== "Ibu") return false;
+        if (!onlyIbu && katFilter) {
+          if (katFilter === "non_ibu" && p.kategori === "Ibu") return false;
+          if (katFilter !== "non_ibu" && p.kategori !== katFilter) return false;
+        }
+        return true;
+      });
+
       const ex = {};
-      S.absensi.filter(a => a.tanggal === tgl && a.jenisPengajian === jenis).forEach(a => ex[a.idPeserta] = a);
+      const existingSessionRows = S.absensi.filter(a =>
+        a.tanggal === tgl &&
+        a.jenisPengajian === jenis &&
+        (!desa || a.desa === desa) &&
+        (!kel || a.kelompok === kel)
+      );
+      existingSessionRows.forEach(a => ex[a.idPeserta] = a);
+
+      const contributors = [...new Set(existingSessionRows.map(a => a.diinputOleh).filter(Boolean))];
+      if (contributors.length) {
+        $("absenSyncInfo").classList.remove("hidden");
+        $("absenSyncInfo").textContent = `Sudah tersimpan ${existingSessionRows.length} data pada tanggal & pengajian ini (Diinput oleh: ${contributors.join(", ")}). Pengisian paralel/tambahan akan digabung otomatis tanpa menimpa data akun lain.`;
+      } else {
+        $("absenSyncInfo").classList.add("hidden");
+      }
+
+      const canDelBatch = S.user.role !== "peserta" && !!desa && !!kel && existingSessionRows.length > 0;
+      $("btnDeleteCurrentBatch").classList.toggle("hidden", !canDelBatch);
+      if (canDelBatch) {
+        $("btnDeleteCurrentBatch").textContent = `🗑 Hapus Rombongan Ini (${existingSessionRows.length})`;
+      }
 
       $("absenBody").innerHTML = list.length ? list.map((p, i) => {
-        const st = ex[p.id]?.status || "Hadir", ket = ex[p.id]?.keterangan || "";
-        return `<tr data-pid="${esc(p.id)}">
+        const hasPrev = !!ex[p.id];
+        const st = hasPrev ? ex[p.id].status : "Hadir";
+        const ket = hasPrev ? (ex[p.id].keterangan || "") : "";
+        return `<tr data-pid="${esc(p.id)}" data-existing="${hasPrev ? "1" : "0"}" data-touched="0">
           <td class="p-3 text-center">${i + 1}</td>
           <td class="p-3 font-bold">${esc(p.namaLengkap)}</td>
           <td class="p-3">${badge(p.kategori)}</td>
           <td class="p-3 text-xs">${esc(p.desa)} • ${esc(p.kelompok)}</td>
           <td class="p-3 text-center whitespace-nowrap">
             <div class="inline-flex gap-1">${["Hadir","Izin","Sakit","Alpa"].map(v =>
-              `<label class="att-pill"><input type="radio" name="r_${esc(p.id)}" value="${v}" ${st === v ? "checked" : ""}/><span class="p-${v[0]}">${v}</span></label>`
+              `<label class="att-pill"><input type="radio" name="r_${esc(p.id)}" value="${v}" onchange="markRowTouched(this)" ${st === v ? "checked" : ""}/><span class="p-${v[0]}">${v}</span></label>`
             ).join("")}</div>
           </td>
-          <td class="p-3"><input class="ket-in w-full min-w-[130px] px-2.5 py-1.5 border rounded-lg text-xs" value="${esc(ket)}" placeholder="Opsional..."/></td>
+          <td class="p-3"><input class="ket-in w-full min-w-[130px] px-2.5 py-1.5 border rounded-lg text-xs" oninput="markRowTouched(this)" value="${esc(ket)}" placeholder="Opsional..."/></td>
         </tr>`;
       }).join("") : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada peserta aktif yang sesuai filter &amp; aturan pengajian ini.</td></tr>`;
       $("absenSummary").textContent = `${list.length} peserta ditampilkan`;
     }
 
-    function markAll(st) { document.querySelectorAll(`#absenBody input[value="${st}"]`).forEach(r => r.checked = true); }
+    function markAll(st) {
+      document.querySelectorAll(`#absenBody input[value="${st}"]`).forEach(r => {
+        r.checked = true;
+        markRowTouched(r);
+      });
+    }
 
     async function saveAbsen() {
       const rows = [...document.querySelectorAll("#absenBody tr[data-pid]")];
@@ -843,18 +996,109 @@
       const records = rows.map(tr => {
         const p = S.peserta.find(x => x.id === tr.dataset.pid);
         if (!p) return null;
+        const status = tr.querySelector("input:checked")?.value || "Hadir";
+        const keterangan = tr.querySelector(".ket-in").value.trim();
         return {
-          idPeserta: p.id, namaPeserta: p.namaLengkap, kategoriPeserta: p.kategori,
-          desa: p.desa, kelompok: p.kelompok,
-          status: tr.querySelector("input:checked")?.value || "Hadir",
-          keterangan: tr.querySelector(".ket-in").value.trim()
+          idPeserta: p.id,
+          namaPeserta: p.namaLengkap,
+          kategoriPeserta: p.kategori,
+          desa: p.desa,
+          kelompok: p.kelompok,
+          status,
+          keterangan,
+          hadExisting: tr.dataset.existing === "1",
+          touched: tr.dataset.touched === "1"
         };
       }).filter(Boolean);
       try {
         const d = await api("saveAttendance", { tanggal: $("aTgl").value, jenisPengajian: $("aJenis").value, records });
-        toast(`${d.savedCount} data kehadiran berhasil tersimpan ke Spreadsheet!`);
+        const detail = [
+          d.insertedCount ? `${d.insertedCount} baru` : "",
+          d.updatedCount ? `${d.updatedCount} diperbarui` : "",
+          d.preservedCount ? `${d.preservedCount} data akun lain dipertahankan` : ""
+        ].filter(Boolean).join(", ");
+        toast(`Tersimpan! (${detail || d.savedCount + " data"})`);
         await refreshData(false);
       } catch (e) { toast(e.message, true); }
+    }
+
+    async function deleteBatch(tanggal, jenisPengajian, desa, kelompok) {
+      if (!tanggal || !jenisPengajian || !desa || !kelompok) {
+        return toast("Pilih Tanggal, Jenis Pengajian, Desa, dan Kelompok secara spesifik terlebih dahulu.", true);
+      }
+      const msg = `Hapus 1 rombongan pengajian berikut?\n\n• Tanggal: ${tanggal}\n• Jenis: ${jenisPengajian}\n• Wilayah: ${desa} (${kelompok})\n\nSemua data kehadiran pada sesi rombongan ini akan dihapus permanen.`;
+      if (!confirm(msg)) return;
+      try {
+        const res = await api("deleteAttendanceBatch", { tanggal, jenisPengajian, desa, kelompok });
+        toast(`1 rombongan pengajian berhasil dihapus (${res.deletedCount} data kehadiran).`);
+        await refreshData(false);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function deleteCurrentBatch() {
+      deleteBatch($("aTgl").value, $("aJenis").value, $("aDesa").value, $("aKel").value);
+    }
+
+    function loadBatchToForm(tgl, jenis, desa, kel) {
+      $("aTgl").value = tgl;
+      $("aJenis").value = jenis;
+      if (!lockedDesa()) $("aDesa").value = desa;
+      fillKel("aKel", $("aDesa").value, true, lockedKel());
+      if (!lockedKel()) $("aKel").value = kel;
+      renderAbsenTable();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      toast(`Rombongan ${jenis} (${tgl}) dimuat ke form.`);
+    }
+
+    function renderBatchList(tbodyId, searchId, showLoadBtn) {
+      if (S.user.role === "peserta") return;
+      const tbody = $(tbodyId);
+      if (!tbody) return;
+      const q = ($(searchId)?.value || "").toLowerCase();
+      const map = {};
+      S.absensi.forEach(a => {
+        const key = `${a.tanggal}|${a.jenisPengajian}|${a.desa}|${a.kelompok}`;
+        if (!map[key]) {
+          map[key] = {
+            tanggal: a.tanggal, jenisPengajian: a.jenisPengajian,
+            desa: a.desa, kelompok: a.kelompok,
+            H: 0, I: 0, S: 0, A: 0, total: 0,
+            penginput: new Set()
+          };
+        }
+        const b = map[key];
+        b.total++;
+        if (b[a.status[0]] !== undefined) b[a.status[0]]++;
+        if (a.diinputOleh) a.diinputOleh.split(",").map(x => x.trim()).filter(Boolean).forEach(n => b.penginput.add(n));
+      });
+
+      const list = Object.values(map)
+        .filter(b => !q || `${b.tanggal} ${b.jenisPengajian} ${b.desa} ${b.kelompok}`.toLowerCase().includes(q))
+        .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+      tbody.innerHTML = list.length ? list.map(b => {
+        const byStr = [...b.penginput].join(", ") || "-";
+        const loadBtn = showLoadBtn
+          ? `<button type="button" onclick="loadBatchToForm('${esc(b.tanggal)}','${esc(b.jenisPengajian)}','${esc(b.desa)}','${esc(b.kelompok)}')" class="px-2.5 py-1 rounded-lg border text-xs font-bold mr-1 hover:bg-slate-50">Muat</button>`
+          : "";
+        return `<tr>
+          <td class="p-3 whitespace-nowrap font-semibold">${esc(b.tanggal)}</td>
+          <td class="p-3 font-bold text-emerald-950">${esc(b.jenisPengajian)}</td>
+          <td class="p-3 text-xs">${esc(b.desa)} • <strong>${esc(b.kelompok)}</strong></td>
+          <td class="p-3 text-center font-bold">${b.total}</td>
+          <td class="p-3 text-center text-xs whitespace-nowrap">
+            <span class="text-emerald-700 font-bold">H:${b.H}</span> •
+            <span class="text-sky-700 font-bold">I:${b.I}</span> •
+            <span class="text-amber-700 font-bold">S:${b.S}</span> •
+            <span class="text-red-700 font-bold">A:${b.A}</span>
+          </td>
+          <td class="p-3 text-xs">${esc(byStr)}</td>
+          <td class="p-3 text-center whitespace-nowrap">
+            ${loadBtn}
+            <button type="button" onclick="deleteBatch('${esc(b.tanggal)}','${esc(b.jenisPengajian)}','${esc(b.desa)}','${esc(b.kelompok)}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200">Hapus Rombongan</button>
+          </td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada rombongan pengajian yang tersimpan.</td></tr>`;
     }
 
     function openBuktiFromAbsen() {
@@ -1041,7 +1285,7 @@
       if (role === "koordinator") {
         if (dapukan.includes("Ibu-ibu")) kategoriPengajian = "ibu_ibu";
         else if (dapukan === "Koordinator Desa") kategoriPengajian = "desa_umum";
-        else kategoriPengajian = "semua"; // Koordinator Kelompok
+        else kategoriPengajian = "semua";
       } else if (role === "peserta") {
         kategoriPengajian = dapukan === "Peserta Ibu" ? "semua" : "desa_umum";
       }
@@ -1064,7 +1308,98 @@
       catch (e) { toast(e.message, true); }
     }
 
-    // ==================== 5. REKAPAN & GDOC ====================
+    // ==================== 5. REKAPAN, PERSENTASE KELOMPOK & GDOC ====================
+    function populateRekapSessionDates() {
+      const sel = $("rTanggalSesi");
+      if (!sel) return;
+      const thn = +$("rTahun").value, jns = $("rJenis").value, dFilter = $("rDesa").value, kFilter = $("rKel").value;
+      const dates = [...new Set(
+        S.absensi
+          .filter(a => a.tahun === thn && (!jns || a.jenisPengajian === jns) && (!dFilter || a.desa === dFilter) && (!kFilter || a.kelompok === kFilter))
+          .map(a => a.tanggal)
+      )].sort((a, b) => b.localeCompare(a));
+
+      const prev = sel.value;
+      sel.innerHTML = dates.length
+        ? dates.map(dt => `<option value="${dt}">${dt}</option>`).join("")
+        : `<option value="">Belum ada sesi</option>`;
+      if (prev && dates.includes(prev)) sel.value = prev;
+    }
+
+    function calcKelompokSummary() {
+      const bln = +$("rBulan").value, thn = +$("rTahun").value;
+      const jns = $("rJenis").value, dFilter = $("rDesa").value, kFilter = $("rKel").value;
+      const sesiTgl = $("rTanggalSesi")?.value || "";
+      const ld = lockedDesa(), lk = lockedKel();
+
+      const kelList = [];
+      Object.entries(WILAYAH).forEach(([desa, kels]) => {
+        if (ld && desa !== ld) return;
+        if (dFilter && desa !== dFilter) return;
+        kels.forEach(kel => {
+          if (lk && kel !== lk) return;
+          if (kFilter && kel !== kFilter) return;
+          kelList.push({ desa, kelompok: kel });
+        });
+      });
+
+      const rows = kelList.map(({ desa, kelompok }) => {
+        const yearRecs = S.absensi.filter(a =>
+          a.tahun === thn &&
+          a.desa === desa &&
+          a.kelompok === kelompok &&
+          (!jns || a.jenisPengajian === jns)
+        );
+        const monthRecs = yearRecs.filter(a => a.bulan === bln);
+        const sesiRecs = sesiTgl ? yearRecs.filter(a => a.tanggal === sesiTgl) : [];
+
+        const sH = sesiRecs.filter(a => a.status === "Hadir").length;
+        const sTot = sesiRecs.length;
+        const sPct = sTot ? +((sH / sTot) * 100).toFixed(1) : 0;
+
+        const mH = monthRecs.filter(a => a.status === "Hadir").length;
+        const mTot = monthRecs.length;
+        const mSesi = new Set(monthRecs.map(a => `${a.tanggal}|${a.jenisPengajian}`)).size;
+        const mPct = mTot ? +((mH / mTot) * 100).toFixed(1) : 0;
+
+        const yH = yearRecs.filter(a => a.status === "Hadir").length;
+        const yTot = yearRecs.length;
+        const ySesi = new Set(yearRecs.map(a => `${a.tanggal}|${a.jenisPengajian}`)).size;
+        const yPct = yTot ? +((yH / yTot) * 100).toFixed(1) : 0;
+
+        return {
+          desa, kelompok,
+          sH, sTot, sPct,
+          mSesi, mH, mTot, mPct,
+          ySesi, yH, yTot, yPct
+        };
+      });
+
+      const sum = rows.reduce((acc, r) => ({
+        sH: acc.sH + r.sH, sTot: acc.sTot + r.sTot,
+        mSesi: acc.mSesi + r.mSesi, mH: acc.mH + r.mH, mTot: acc.mTot + r.mTot,
+        ySesi: acc.ySesi + r.ySesi, yH: acc.yH + r.yH, yTot: acc.yTot + r.yTot
+      }), { sH: 0, sTot: 0, mSesi: 0, mH: 0, mTot: 0, ySesi: 0, yH: 0, yTot: 0 });
+
+      return {
+        sesiLabel: sesiTgl || "-",
+        bulanLabel: `${BULAN[bln - 1]} ${thn}`,
+        tahunLabel: `Tahun ${thn}`,
+        jenisLabel: jns || "Semua Jenis Pengajian",
+        rows,
+        sum,
+        avgSesiPct: (sum.sTot ? ((sum.sH / sum.sTot) * 100).toFixed(1) : "0.0") + "%",
+        avgMonthPct: (sum.mTot ? ((sum.mH / sum.mTot) * 100).toFixed(1) : "0.0") + "%",
+        avgYearPct: (sum.yTot ? ((sum.yH / sum.yTot) * 100).toFixed(1) : "0.0") + "%"
+      };
+    }
+
+    function pctBadge(pct, tot) {
+      if (!tot) return `<span class="text-xs text-slate-400 font-semibold">0.0%</span>`;
+      const cls = pct >= 80 ? "bg-emerald-100 text-emerald-800" : pct >= 60 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800";
+      return `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${cls}">${pct.toFixed(1)}%</span>`;
+    }
+
     function calcRekap() {
       const tipe = $("rTipe").value, bln = +$("rBulan").value, thn = +$("rTahun").value;
       const jns = $("rJenis").value, d = $("rDesa").value, k = $("rKel").value;
@@ -1105,12 +1440,68 @@
         desa: d || "Semua Desa",
         kelompok: k || "Semua Kelompok",
         rows, totals,
-        avgPct: (totals.total ? ((totals.H / totals.total) * 100).toFixed(1) : "0.0") + "%"
+        avgPct: (totals.total ? ((totals.H / totals.total) * 100).toFixed(1) : "0.0") + "%",
+        kelompokSummary: calcKelompokSummary()
       };
     }
 
     function renderRekap() {
       const d = calcRekap();
+      const ks = d.kelompokSummary;
+
+      $("kelSummaryMeta").textContent = `Jenis Pengajian: ${ks.jenisLabel} | Sesi: ${ks.sesiLabel} | Bulan: ${ks.bulanLabel} | ${ks.tahunLabel}`;
+      $("thKelSesi").textContent = `1 Sesi (${ks.sesiLabel})`;
+      $("thKelBulan").textContent = `1 Bulan (${ks.bulanLabel})`;
+      $("thKelTahun").textContent = `Selama Setahun (${ks.tahunLabel})`;
+
+      $("kelRekapBody").innerHTML = ks.rows.length
+        ? ks.rows.map((r, i) => `<tr>
+            <td class="p-2.5 text-center border-r">${i + 1}</td>
+            <td class="p-2.5 text-xs border-r">${esc(r.desa)}</td>
+            <td class="p-2.5 font-bold text-emerald-950 border-r">${esc(r.kelompok)}</td>
+            <td class="p-2.5 text-center text-xs">${r.sH}/${r.sTot}</td>
+            <td class="p-2.5 text-center border-r">${pctBadge(r.sPct, r.sTot)}</td>
+            <td class="p-2.5 text-center">${r.mSesi}</td>
+            <td class="p-2.5 text-center text-xs">${r.mH}/${r.mTot}</td>
+            <td class="p-2.5 text-center border-r">${pctBadge(r.mPct, r.mTot)}</td>
+            <td class="p-2.5 text-center">${r.ySesi}</td>
+            <td class="p-2.5 text-center text-xs">${r.yH}/${r.yTot}</td>
+            <td class="p-2.5 text-center">${pctBadge(r.yPct, r.yTot)}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="11" class="p-6 text-center text-slate-400">Tidak ada data kelompok pada filter ini.</td></tr>`;
+
+      $("kelRekapFoot").innerHTML = ks.rows.length
+        ? `<tr>
+            <td colspan="3" class="p-2.5 text-right border-r">RATA-RATA KESELURUHAN</td>
+            <td class="p-2.5 text-center text-xs">${ks.sum.sH}/${ks.sum.sTot}</td>
+            <td class="p-2.5 text-center border-r">${ks.avgSesiPct}</td>
+            <td class="p-2.5 text-center">${ks.sum.mSesi}</td>
+            <td class="p-2.5 text-center text-xs">${ks.sum.mH}/${ks.sum.mTot}</td>
+            <td class="p-2.5 text-center border-r">${ks.avgMonthPct}</td>
+            <td class="p-2.5 text-center">${ks.sum.ySesi}</td>
+            <td class="p-2.5 text-center text-xs">${ks.sum.yH}/${ks.sum.yTot}</td>
+            <td class="p-2.5 text-center">${ks.avgYearPct}</td>
+          </tr>`
+        : "";
+
+      S.ch.kel?.destroy();
+      S.ch.kel = new Chart($("chKelompok"), {
+        type: "bar",
+        data: {
+          labels: ks.rows.map(r => r.kelompok),
+          datasets: [
+            { label: `% 1 Sesi (${ks.sesiLabel})`, data: ks.rows.map(r => r.sPct), backgroundColor: "#0284c7", borderRadius: 5 },
+            { label: `% 1 Bulan (${ks.bulanLabel})`, data: ks.rows.map(r => r.mPct), backgroundColor: "#059669", borderRadius: 5 },
+            { label: `% Setahun (${ks.tahunLabel})`, data: ks.rows.map(r => r.yPct), backgroundColor: "#f59e0b", borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } }
+        }
+      });
+
       $("rMeta").textContent = `Periode: ${d.periode} | ${d.jenisPengajian} | ${d.desa} (${d.kelompok}) | Rata-rata Hadir: ${d.avgPct}`;
       $("rekapBody").innerHTML = d.rows.length
         ? d.rows.map((r, i) => `<tr><td class="p-2.5 text-center">${i + 1}</td><td class="p-2.5 font-bold">${esc(r.nama)}</td><td class="p-2.5">${badge(r.kategori)}</td><td class="p-2.5">${esc(r.desa)}</td><td class="p-2.5">${esc(r.kelompok)}</td><td class="p-2.5 text-center">${r.H}</td><td class="p-2.5 text-center">${r.I}</td><td class="p-2.5 text-center">${r.S}</td><td class="p-2.5 text-center">${r.A}</td><td class="p-2.5 text-center font-bold">${r.persen}%</td></tr>`).join("")
@@ -1139,7 +1530,7 @@
 
     async function generateGDoc() {
       const d = calcRekap();
-      if (!d.rows.length) return toast("Tidak ada data untuk laporan.", true);
+      if (!d.rows.length && !d.kelompokSummary.rows.length) return toast("Tidak ada data untuk laporan.", true);
       try {
         const res = await api("generateGDocReport", {
           ...d,
