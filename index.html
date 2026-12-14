@@ -459,23 +459,39 @@
   </div>
 
   <!-- ================= MODALS ================= -->
-  <!-- Modal Pratinjau PDF Langsung (Bebas Error Akses Drive) -->
+  <!-- Modal Pratinjau PDF Langsung (Support Desktop & HP) -->
   <div id="modalPdfPreview" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-2xl w-full max-w-5xl h-[90vh] sm:h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-emerald-900 text-white flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
           <h3 id="pdfModalTitle" class="font-extrabold text-sm truncate">Pratinjau Dokumen PDF</h3>
           <p id="pdfModalFolderInfo" class="text-[11px] text-emerald-200 truncate">Tersimpan otomatis di folder Drive: Rekap pengajian</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <a id="pdfBtnDriveFolder" target="_blank" rel="noopener" href="#" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">&#128193; Folder Drive</a>
-          <a id="pdfBtnOpenTab" target="_blank" rel="noopener" href="#" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">&#128279; Tab Baru</a>
-          <a id="pdfBtnDownload" href="#" download="" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">&#11015; Unduh PDF</a>
+          <button id="pdfBtnDriveFolder" type="button" onclick="openCurrentDriveFolder()" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">&#128193; Folder Drive</button>
+          <button id="pdfBtnOpenTab" type="button" onclick="openCurrentPdfNewTab()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">&#128196; Buka PDF</button>
+          <button id="pdfBtnDownload" type="button" onclick="downloadCurrentPdf()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">&#11015; Unduh PDF</button>
           <button type="button" onclick="closePdfPreview()" class="px-2.5 py-1.5 rounded-lg bg-red-500/80 hover:bg-red-600 text-white text-xs font-bold">&times; Tutup</button>
         </div>
       </div>
-      <div class="flex-1 bg-slate-100 relative">
+
+      <!-- Pratinjau Desktop -->
+      <div id="pdfDesktopWrap" class="flex-1 bg-slate-100 relative">
         <iframe id="pdfPreviewFrame" src="about:blank" class="w-full h-full border-0"></iframe>
+      </div>
+
+      <!-- Tampilan Khusus HP (Menggantikan tombol "Buka" bawaan iframe yang diblokir Chrome HP) -->
+      <div id="pdfMobileWrap" class="hidden flex-1 bg-slate-50 flex flex-col items-center justify-center p-6 text-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl shadow-sm">&#128196;</div>
+        <div class="max-w-sm space-y-1">
+          <h4 id="pdfMobileName" class="font-extrabold text-emerald-950 text-sm break-all">Laporan.pdf</h4>
+          <p class="text-xs text-slate-600">File PDF sudah siap dan tersimpan otomatis di folder Google Drive <strong>Rekap pengajian</strong>.</p>
+        </div>
+        <div class="flex flex-col w-full max-w-xs gap-2.5">
+          <button type="button" onclick="downloadCurrentPdf()" class="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow hover:bg-emerald-700">&#11015; Unduh &amp; Buka PDF</button>
+          <button type="button" onclick="openCurrentPdfNewTab()" class="w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700">&#128279; Buka di Tab Baru</button>
+          <button type="button" onclick="openCurrentDriveFile()" class="w-full py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-bold hover:bg-emerald-50">&#128193; Buka File di Google Drive</button>
+        </div>
       </div>
     </div>
   </div>
@@ -614,7 +630,7 @@
     const S = {
       user: null, token: "", peserta: [], absensi: [], akun: [], view: "dashboard", ch: {},
       pesertaOrderDirty: false, pesertaOrderBackup: null, dragPesertaId: null,
-      pdfCache: {}
+      pdfCache: {}, activePdfKey: ""
     };
 
     const $ = id => document.getElementById(id);
@@ -696,43 +712,54 @@
       }
     }
 
-    // ==================== PRATINJAU & UNDUH PDF LANGSUNG (BLOB + DRIVE) ====================
-    function base64ToPdfBlobUrl(b64) {
-      if (!b64) return "";
+    // ==================== PRATINJAU & UNDUH PDF LANGSUNG (DESKTOP & HP) ====================
+    const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+    function base64ToPdfBlob(b64) {
+      if (!b64) return null;
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const blob = new Blob([bytes], { type: "application/pdf" });
-      return URL.createObjectURL(blob);
+      return new Blob([bytes], { type: "application/pdf" });
     }
 
     function cachePdfResult(res) {
       if (!res) return null;
       const key = res.pdfId || String(Date.now());
       if (res.pdfBase64 && !res.blobUrl) {
-        res.blobUrl = base64ToPdfBlobUrl(res.pdfBase64);
+        const blob = base64ToPdfBlob(res.pdfBase64);
+        if (blob) {
+          res.blob = blob;
+          res.blobUrl = URL.createObjectURL(blob);
+        }
       }
       S.pdfCache[key] = res;
+      S.activePdfKey = key;
       return key;
     }
 
     function openPdfPreview(res) {
       if (!res) return;
-      if (res.pdfBase64 && !res.blobUrl) {
-        res.blobUrl = base64ToPdfBlobUrl(res.pdfBase64);
+      const key = res.pdfId && S.pdfCache[res.pdfId] ? res.pdfId : cachePdfResult(res);
+      S.activePdfKey = key;
+      const item = S.pdfCache[key];
+
+      $("pdfModalTitle").textContent = item.fileName || "Pratinjau Dokumen PDF";
+      $("pdfModalFolderInfo").textContent = `Tersimpan di folder Google Drive: "${item.folderName || "Rekap pengajian"}"`;
+      $("pdfBtnDriveFolder").classList.toggle("hidden", !item.folderUrl);
+
+      if (isMobileDevice()) {
+        $("pdfDesktopWrap").classList.add("hidden");
+        $("pdfMobileWrap").classList.remove("hidden");
+        $("pdfMobileName").textContent = item.fileName || "Laporan_Pengajian.pdf";
+        $("pdfPreviewFrame").src = "about:blank";
+      } else {
+        $("pdfMobileWrap").classList.add("hidden");
+        $("pdfDesktopWrap").classList.remove("hidden");
+        const frameUrl = item.blobUrl || item.pdfPreviewUrl || item.pdfUrl || "about:blank";
+        $("pdfPreviewFrame").src = frameUrl;
       }
-      const viewUrl = res.blobUrl || res.pdfPreviewUrl || res.pdfUrl || "about:blank";
 
-      $("pdfModalTitle").textContent = res.fileName || "Pratinjau Dokumen PDF";
-      $("pdfModalFolderInfo").textContent = `Tersimpan di folder Google Drive: "${res.folderName || "Rekap pengajian"}"`;
-      $("pdfBtnDriveFolder").href = res.folderUrl || "#";
-      $("pdfBtnOpenTab").href = viewUrl;
-
-      const dlBtn = $("pdfBtnDownload");
-      dlBtn.href = res.blobUrl || res.pdfDownloadUrl || res.pdfUrl || "#";
-      dlBtn.setAttribute("download", res.fileName || "Laporan_Pengajian.pdf");
-
-      $("pdfPreviewFrame").src = viewUrl;
       openModal("modalPdfPreview");
     }
 
@@ -741,13 +768,67 @@
       if (res) openPdfPreview(res);
     }
 
+    function getActivePdf(key) {
+      return S.pdfCache[key || S.activePdfKey] || null;
+    }
+
+    function downloadPdfById(key) {
+      const item = getActivePdf(key);
+      if (!item) return toast("Data PDF tidak ditemukan. Silakan cetak ulang.", true);
+
+      if (item.blobUrl) {
+        const a = document.createElement("a");
+        a.href = item.blobUrl;
+        a.download = item.fileName || "Laporan_Pengajian.pdf";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 300);
+        toast("Mengunduh file PDF...");
+      } else if (item.pdfDownloadUrl || item.pdfUrl) {
+        window.open(item.pdfDownloadUrl || item.pdfUrl, "_blank");
+      } else {
+        toast("Link unduhan PDF tidak tersedia. Pastikan Apps Script sudah di-deploy ke Versi Baru.", true);
+      }
+    }
+
+    function openPdfNewTabById(key) {
+      const item = getActivePdf(key);
+      if (!item) return toast("Data PDF tidak ditemukan. Silakan cetak ulang.", true);
+
+      // Buka tanpa rel="noopener" agar blob: URL tidak diblokir browser
+      const targetUrl = item.blobUrl || item.pdfUrl || item.pdfPreviewUrl;
+      if (!targetUrl) return toast("Link PDF tidak tersedia.", true);
+
+      const win = window.open(targetUrl, "_blank");
+      if (!win) {
+        downloadPdfById(key);
+      }
+    }
+
+    function openCurrentPdfNewTab() { openPdfNewTabById(S.activePdfKey); }
+    function downloadCurrentPdf() { downloadPdfById(S.activePdfKey); }
+
+    function openCurrentDriveFile() {
+      const item = getActivePdf();
+      if (!item?.pdfUrl) return toast("Link Google Drive belum tersedia. Pastikan Apps Script sudah di-deploy ke Versi Baru.", true);
+      window.open(item.pdfUrl, "_blank");
+    }
+
+    function openCurrentDriveFolder() {
+      const item = getActivePdf();
+      if (!item?.folderUrl) return toast("Link Folder Drive belum tersedia. Pastikan Apps Script sudah di-deploy ke Versi Baru.", true);
+      window.open(item.folderUrl, "_blank");
+    }
+
     function closePdfPreview() {
       closeModal("modalPdfPreview");
       $("pdfPreviewFrame").src = "about:blank";
     }
 
     function buildPdfResultBannerHtml(res, cacheKey) {
-      const dlHref = res.blobUrl || res.pdfDownloadUrl || res.pdfUrl || "#";
+      const folderBtn = res.folderUrl
+        ? `<a target="_blank" rel="noopener" href="${esc(res.folderUrl)}" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-xs font-bold hover:bg-emerald-100">&#128193; Buka Folder Drive</a>`
+        : "";
       return `<div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <strong class="text-emerald-950">PDF Tersimpan di Google Drive:</strong>
@@ -755,9 +836,9 @@
           <div class="text-xs text-emerald-800 mt-0.5">Folder Drive: <strong>${esc(res.folderName || "Rekap pengajian")}</strong></div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="openPdfPreviewById('${esc(cacheKey)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128065; Lihat PDF</button>
-          <a href="${esc(dlHref)}" download="${esc(res.fileName)}" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-600">&#11015; Unduh PDF</a>
-          <a target="_blank" rel="noopener" href="${esc(res.folderUrl)}" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-xs font-bold hover:bg-emerald-100">&#128193; Buka Folder Drive</a>
+          <button type="button" onclick="openPdfNewTabById('${esc(cacheKey)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128196; Buka PDF</button>
+          <button type="button" onclick="downloadPdfById('${esc(cacheKey)}')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-600">&#11015; Unduh PDF</button>
+          ${folderBtn}
         </div>
       </div>`;
     }
