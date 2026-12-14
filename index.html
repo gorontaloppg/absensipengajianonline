@@ -70,7 +70,6 @@
         <button type="button" onclick="openConnModal()" class="shrink-0 px-2.5 py-1 bg-white rounded-lg border border-amber-300 text-amber-900 hover:bg-amber-100 font-bold">Atur URL</button>
       </div>
 
-      <!-- Hanya Admin & Koordinator (Role Peserta dihilangkan) -->
       <div class="grid grid-cols-2 gap-1.5 bg-emerald-50 p-1.5 rounded-xl mb-5 border border-emerald-100">
         <button type="button" onclick="setLoginRole('admin')" data-r="admin" class="role-btn py-2 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-sm">Admin</button>
         <button type="button" onclick="setLoginRole('koordinator')" data-r="koordinator" class="role-btn py-2 rounded-lg text-xs font-bold text-slate-500">Koordinator</button>
@@ -211,7 +210,7 @@
             <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
               <span id="absenSummary" class="text-xs font-bold text-emerald-800"></span>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="openBuktiFromAbsen()" class="px-3.5 py-2 rounded-xl border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50">&#128424; Cetak / PDF Bukti</button>
+                <button type="button" onclick="openBuktiFromAbsen()" class="px-3.5 py-2 rounded-xl border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50">&#128196; Cetak Bukti PDF</button>
                 <button type="button" onclick="saveAbsen()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128190; Simpan Absensi</button>
               </div>
             </div>
@@ -294,7 +293,7 @@
           </div>
         </section>
 
-        <!-- 4. MANAJEMEN AKUN (KHUSUS ADMIN DAERAH - TANPA ROLE PESERTA) -->
+        <!-- 4. MANAJEMEN AKUN (KHUSUS ADMIN DAERAH) -->
         <section id="v-akun" class="view hidden bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-emerald-50">
             <div><h3 class="font-extrabold text-emerald-950">Manajemen Akun (Admin &amp; Koordinator)</h3><p class="text-xs text-slate-500">Kelola akun Admin Daerah, Koordinator Umum, Koordinator Ibu-ibu, dan Koordinator Muda-mudi.</p></div>
@@ -316,15 +315,16 @@
           </div>
         </section>
 
-        <!-- 5. REKAPAN & LAPORAN PDF / GDOC -->
+        <!-- 5. REKAPAN & CETAK LAPORAN PDF -->
         <section id="v-rekap" class="view hidden space-y-5">
           <div class="no-print bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
             <div class="flex flex-wrap justify-between items-center gap-3">
-              <div><h3 class="font-extrabold text-emerald-950">Rekapan &amp; Laporan PDF / Google Docs</h3><p class="text-xs text-slate-500">Lihat langsung dalam bentuk PDF dan otomatis tersimpan ke folder Google Drive.</p></div>
+              <div>
+                <h3 class="font-extrabold text-emerald-950">Rekapan &amp; Cetak Laporan PDF</h3>
+                <p class="text-xs text-slate-500">Langsung cetak laporan ke PDF &amp; tersimpan otomatis ke folder Google Drive <strong>Rekap pengajian</strong>.</p>
+              </div>
               <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="generateRekapReport(true)" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128196; Cetak / Lihat PDF (Drive)</button>
-                <button type="button" onclick="generateRekapReport(false)" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600">&#128221; Buat GDoc + PDF</button>
-                <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">&#128424; Print Cepat</button>
+                <button type="button" onclick="generateRekapPdf()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm">&#128196; Cetak Laporan PDF</button>
               </div>
             </div>
             <div class="grid sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -335,8 +335,8 @@
               <select id="rDesa" onchange="fillKel('rKel',this.value,true,lockedKel());populateRekapSessionDates();renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
               <select id="rKel" onchange="populateRekapSessionDates();renderRekap()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
             </div>
-            <input id="rCatatan" placeholder="Catatan evaluasi koordinator (opsional, ikut masuk ke laporan PDF & Google Docs)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            <div id="gdocBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm"></div>
+            <input id="rCatatan" placeholder="Catatan evaluasi koordinator (opsional, ikut masuk ke laporan PDF)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <div id="pdfResultBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm"></div>
           </div>
 
           <!-- PERSENTASE KEHADIRAN SETIAP KELOMPOK -->
@@ -433,18 +433,15 @@
           </div>
         </section>
 
-        <!-- 6. CETAK BUKTI KEHADIRAN (PDF + DRIVE) -->
+        <!-- 6. CETAK BUKTI KEHADIRAN (PDF + FOLDER DRIVE) -->
         <section id="v-bukti" class="view hidden space-y-4">
           <div class="no-print bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2">
               <div>
-                <h3 class="font-extrabold text-emerald-950">Cetak Bukti Kehadiran (PDF &amp; Google Drive)</h3>
-                <p class="text-xs text-slate-500">Otomatis mencetak ke file PDF di folder Drive sekaligus membuka pratinjau PDF.</p>
+                <h3 class="font-extrabold text-emerald-950">Cetak Bukti Kehadiran PDF</h3>
+                <p class="text-xs text-slate-500">Langsung mencetak bukti PDF &amp; tersimpan otomatis di folder Drive <strong>Rekap pengajian</strong>.</p>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="generateBuktiPdf()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128196; Cetak / Lihat PDF (Drive)</button>
-                <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">&#128424; Print Cepat</button>
-              </div>
+              <button type="button" onclick="generateBuktiPdf()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm">&#128196; Cetak Bukti PDF</button>
             </div>
             <div class="grid sm:grid-cols-4 gap-3">
               <input id="bTgl" type="date" onchange="renderBukti()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
@@ -462,24 +459,23 @@
   </div>
 
   <!-- ================= MODALS ================= -->
-  <!-- Modal Pratinjau PDF Langsung (tersimpan di Google Drive) -->
+  <!-- Modal Pratinjau PDF Langsung (Bebas Error Akses Drive) -->
   <div id="modalPdfPreview" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-white rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-emerald-900 text-white flex flex-wrap items-center justify-between gap-2">
         <div class="min-w-0">
           <h3 id="pdfModalTitle" class="font-extrabold text-sm truncate">Pratinjau Dokumen PDF</h3>
-          <p id="pdfModalFolderInfo" class="text-[11px] text-emerald-200 truncate">Tersimpan otomatis di folder Google Drive</p>
+          <p id="pdfModalFolderInfo" class="text-[11px] text-emerald-200 truncate">Tersimpan otomatis di folder Drive: Rekap pengajian</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <a id="pdfBtnDriveFolder" target="_blank" rel="noopener" href="#" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">&#128193; Folder Drive</a>
-          <a id="pdfBtnGDoc" target="_blank" rel="noopener" href="#" class="hidden px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold">&#128221; Google Docs</a>
           <a id="pdfBtnOpenTab" target="_blank" rel="noopener" href="#" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">&#128279; Tab Baru</a>
-          <a id="pdfBtnDownload" target="_blank" rel="noopener" href="#" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">&#11015; Unduh PDF</a>
+          <a id="pdfBtnDownload" href="#" download="" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">&#11015; Unduh PDF</a>
           <button type="button" onclick="closePdfPreview()" class="px-2.5 py-1.5 rounded-lg bg-red-500/80 hover:bg-red-600 text-white text-xs font-bold">&times; Tutup</button>
         </div>
       </div>
       <div class="flex-1 bg-slate-100 relative">
-        <iframe id="pdfPreviewFrame" src="about:blank" class="w-full h-full border-0" allow="autoplay"></iframe>
+        <iframe id="pdfPreviewFrame" src="about:blank" class="w-full h-full border-0"></iframe>
       </div>
     </div>
   </div>
@@ -548,7 +544,7 @@
     </form>
   </div>
 
-  <!-- Modal Akun (KHUSUS ADMIN - TANPA ROLE PESERTA) -->
+  <!-- Modal Akun (KHUSUS ADMIN) -->
   <div id="modalAkun" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
     <form onsubmit="saveAkun(event)" class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3 shadow-xl">
       <h3 id="maTitle" class="font-extrabold text-emerald-950">Tambah Akun</h3>
@@ -617,7 +613,8 @@
     const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
     const S = {
       user: null, token: "", peserta: [], absensi: [], akun: [], view: "dashboard", ch: {},
-      pesertaOrderDirty: false, pesertaOrderBackup: null, dragPesertaId: null
+      pesertaOrderDirty: false, pesertaOrderBackup: null, dragPesertaId: null,
+      pdfCache: {}
     };
 
     const $ = id => document.getElementById(id);
@@ -687,7 +684,7 @@
         let json;
         try { json = JSON.parse(text); }
         catch {
-          throw new Error("Respon server tidak valid. Pastikan akses Deployment WebApp diatur 'Siapa saja' dan URL berakhiran /exec.");
+          throw new Error("Respon server tidak valid. Pastikan akses Deployment WebApp diatur 'Siapa saja' dan 'Jalankan sebagai: Saya'.");
         }
         if (!json.success) {
           if (json.code === "UNAUTHORIZED") clearSess();
@@ -699,24 +696,49 @@
       }
     }
 
-    // ==================== PRATINJAU PDF LANGSUNG ====================
-    function openPdfPreview(res) {
-      $("pdfModalTitle").textContent = res.fileName || "Pratinjau Dokumen PDF";
-      $("pdfModalFolderInfo").textContent = `Sudah tersimpan di folder Google Drive: "${res.folderName || "Laporan Absensi Pengajian (PDF)"}"`;
-      $("pdfBtnDriveFolder").href = res.folderUrl || "#";
-      $("pdfBtnOpenTab").href = res.pdfUrl || res.pdfPreviewUrl || "#";
-      $("pdfBtnDownload").href = res.pdfDownloadUrl || res.pdfUrl || "#";
+    // ==================== PRATINJAU & UNDUH PDF LANGSUNG (BLOB + DRIVE) ====================
+    function base64ToPdfBlobUrl(b64) {
+      if (!b64) return "";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      return URL.createObjectURL(blob);
+    }
 
-      const gdocBtn = $("pdfBtnGDoc");
-      if (res.docUrl) {
-        gdocBtn.href = res.docUrl;
-        gdocBtn.classList.remove("hidden");
-      } else {
-        gdocBtn.classList.add("hidden");
+    function cachePdfResult(res) {
+      if (!res) return null;
+      const key = res.pdfId || String(Date.now());
+      if (res.pdfBase64 && !res.blobUrl) {
+        res.blobUrl = base64ToPdfBlobUrl(res.pdfBase64);
       }
+      S.pdfCache[key] = res;
+      return key;
+    }
 
-      $("pdfPreviewFrame").src = res.pdfPreviewUrl || res.pdfUrl || "about:blank";
+    function openPdfPreview(res) {
+      if (!res) return;
+      if (res.pdfBase64 && !res.blobUrl) {
+        res.blobUrl = base64ToPdfBlobUrl(res.pdfBase64);
+      }
+      const viewUrl = res.blobUrl || res.pdfPreviewUrl || res.pdfUrl || "about:blank";
+
+      $("pdfModalTitle").textContent = res.fileName || "Pratinjau Dokumen PDF";
+      $("pdfModalFolderInfo").textContent = `Tersimpan di folder Google Drive: "${res.folderName || "Rekap pengajian"}"`;
+      $("pdfBtnDriveFolder").href = res.folderUrl || "#";
+      $("pdfBtnOpenTab").href = viewUrl;
+
+      const dlBtn = $("pdfBtnDownload");
+      dlBtn.href = res.blobUrl || res.pdfDownloadUrl || res.pdfUrl || "#";
+      dlBtn.setAttribute("download", res.fileName || "Laporan_Pengajian.pdf");
+
+      $("pdfPreviewFrame").src = viewUrl;
       openModal("modalPdfPreview");
+    }
+
+    function openPdfPreviewById(key) {
+      const res = S.pdfCache[key];
+      if (res) openPdfPreview(res);
     }
 
     function closePdfPreview() {
@@ -724,21 +746,18 @@
       $("pdfPreviewFrame").src = "about:blank";
     }
 
-    function buildPdfResultBannerHtml(res) {
-      const gdocLink = res.docUrl
-        ? `<a target="_blank" rel="noopener" href="${esc(res.docUrl)}" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold hover:bg-sky-700">Buka Google Docs</a>`
-        : "";
-      const encoded = encodeURIComponent(JSON.stringify(res));
+    function buildPdfResultBannerHtml(res, cacheKey) {
+      const dlHref = res.blobUrl || res.pdfDownloadUrl || res.pdfUrl || "#";
       return `<div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <strong class="text-emerald-950">PDF Tersimpan di Google Drive:</strong> <span class="font-mono text-xs">${esc(res.fileName)}</span>
-          <div class="text-xs text-emerald-800 mt-0.5">Folder Drive: <strong>${esc(res.folderName)}</strong></div>
+          <strong class="text-emerald-950">PDF Tersimpan di Google Drive:</strong>
+          <div class="font-mono text-xs text-slate-700 mt-0.5 break-all">${esc(res.fileName)}</div>
+          <div class="text-xs text-emerald-800 mt-0.5">Folder Drive: <strong>${esc(res.folderName || "Rekap pengajian")}</strong></div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="openPdfPreview(JSON.parse(decodeURIComponent('${encoded}')))" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128065; Lihat PDF</button>
-          <a target="_blank" rel="noopener" href="${esc(res.pdfDownloadUrl)}" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-600">&#11015; Unduh PDF</a>
+          <button type="button" onclick="openPdfPreviewById('${esc(cacheKey)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128065; Lihat PDF</button>
+          <a href="${esc(dlHref)}" download="${esc(res.fileName)}" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-600">&#11015; Unduh PDF</a>
           <a target="_blank" rel="noopener" href="${esc(res.folderUrl)}" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-xs font-bold hover:bg-emerald-100">&#128193; Buka Folder Drive</a>
-          ${gdocLink}
         </div>
       </div>`;
     }
@@ -843,7 +862,7 @@
       });
       $("pageTitle").textContent = {
         dashboard:"Dashboard", absen:"Input Kehadiran", peserta:"Data Peserta",
-        akun:"Manajemen Akun", rekap:"Rekapan & Laporan PDF", bukti:"Cetak Bukti Kehadiran"
+        akun:"Manajemen Akun", rekap:"Rekapan & Cetak Laporan PDF", bukti:"Cetak Bukti Kehadiran"
       }[v];
       renderActive();
     }
@@ -1430,7 +1449,7 @@
       catch (e) { toast(e.message, true); }
     }
 
-    // ==================== 4. AKUN (KHUSUS ADMIN - TANPA ROLE PESERTA) ====================
+    // ==================== 4. AKUN (KHUSUS ADMIN) ====================
     function renderAkun() {
       const rf = $("faRole").value, q = $("faSearch").value.toLowerCase();
       const list = S.akun.filter(a =>
@@ -1548,7 +1567,7 @@
       catch (e) { toast(e.message, true); }
     }
 
-    // ==================== 5. REKAPAN, PERSENTASE KELOMPOK & PDF/GDOC ====================
+    // ==================== 5. REKAPAN, PERSENTASE KELOMPOK & CETAK PDF ====================
     function populateRekapSessionDates() {
       const sel = $("rTanggalSesi");
       if (!sel) return;
@@ -1677,14 +1696,20 @@
         H: acc.H + r.H, I: acc.I + r.I, S: acc.S + r.S, A: acc.A + r.A, total: acc.total + r.total
       }), { H: 0, I: 0, S: 0, A: 0, total: 0 });
 
+      const ks = calcKelompokSummary();
+      const tanggalFile = ($("rTanggalSesi")?.value || "").trim() || today();
+      const bulanNama = tipe === "bulanan" ? BULAN[bln - 1] : `Tahun ${thn}`;
+
       return {
         periode: tipe === "bulanan" ? `${BULAN[bln - 1]} ${thn}` : `Tahun ${thn}`,
+        bulanNama,
+        tanggalFile,
         jenisPengajian: jns || "Semua Jenis Pengajian",
         desa: d || "Semua Desa",
         kelompok: k || "Semua Kelompok",
         rows, totals,
         avgPct: (totals.total ? ((totals.H / totals.total) * 100).toFixed(1) : "0.0") + "%",
-        kelompokSummary: calcKelompokSummary()
+        kelompokSummary: ks
       };
     }
 
@@ -1771,23 +1796,23 @@
       });
     }
 
-    async function generateRekapReport(pdfOnly = true) {
+    async function generateRekapPdf() {
       const d = calcRekap();
       if (!d.rows.length && !d.kelompokSummary.rows.length) return toast("Tidak ada data untuk laporan.", true);
       try {
-        const res = await api("generateGDocReport", {
+        const res = await api("generateRekapPdf", {
           ...d,
-          pdfOnly,
           catatanEvaluasi: $("rCatatan").value.trim() || "Kegiatan pengajian berjalan lancar."
-        }, true, "Mencetak PDF & menyimpan ke Google Drive...");
-        $("gdocBox").classList.remove("hidden");
-        $("gdocBox").innerHTML = buildPdfResultBannerHtml(res);
+        }, true, "Mencetak PDF & menyimpan ke folder Rekap pengajian...");
+        const key = cachePdfResult(res);
+        $("pdfResultBox").classList.remove("hidden");
+        $("pdfResultBox").innerHTML = buildPdfResultBannerHtml(res, key);
         openPdfPreview(res);
-        toast(`PDF berhasil dibuat & tersimpan di folder "${res.folderName}"!`);
+        toast(`PDF tersimpan di folder "${res.folderName}"!`);
       } catch (e) { toast(e.message, true); }
     }
 
-    // ==================== 6. BUKTI KEHADIRAN (PDF + DRIVE) ====================
+    // ==================== 6. BUKTI KEHADIRAN (PDF + FOLDER DRIVE) ====================
     function getFilteredBuktiRows() {
       const t = $("bTgl").value, j = $("bJenis").value, d = $("bDesa").value, k = $("bKel").value;
       return S.absensi.filter(a => (!t || a.tanggal === t) && (!j || a.jenisPengajian === j) && (!d || a.desa === d) && (!k || a.kelompok === k));
@@ -1823,11 +1848,12 @@
           desa: $("bDesa").value || "Semua Desa",
           kelompok: $("bKel").value || "Semua Kelompok",
           rows
-        }, true, "Mencetak Bukti PDF & menyimpan ke Google Drive...");
+        }, true, "Mencetak Bukti PDF & menyimpan ke folder Rekap pengajian...");
+        const key = cachePdfResult(res);
         $("buktiPdfBox").classList.remove("hidden");
-        $("buktiPdfBox").innerHTML = buildPdfResultBannerHtml(res);
+        $("buktiPdfBox").innerHTML = buildPdfResultBannerHtml(res, key);
         openPdfPreview(res);
-        toast(`Bukti PDF berhasil disimpan di folder "${res.folderName}"!`);
+        toast(`Bukti PDF tersimpan di folder "${res.folderName}"!`);
       } catch (e) { toast(e.message, true); }
     }
 
