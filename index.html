@@ -33,6 +33,10 @@
     .att-pill input:checked + span.p-I { background: #0284c7; border-color: #0284c7; color: #fff; }
     .att-pill input:checked + span.p-S { background: #d97706; border-color: #d97706; color: #fff; }
     .att-pill input:checked + span.p-A { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .drag-handle { cursor: grab; user-select: none; }
+    .drag-handle:active { cursor: grabbing; }
+    tr.drag-dragging { opacity: 0.45; background: #ecfdf5 !important; }
+    tr.drag-over { outline: 2px dashed #059669; outline-offset: -2px; background: #f0fdfa !important; }
     @media print {
       body { background: #fff !important; }
       .no-print, aside, header, #toastBox, #loader, #mobileBackdrop { display: none !important; }
@@ -240,7 +244,7 @@
           </div>
         </section>
 
-        <!-- 3. DATA PESERTA (CRUD HANYA UNTUK KOORDINATOR KELOMPOK) -->
+        <!-- 3. DATA PESERTA (CRUD & URUTAN HANYA UNTUK KOORDINATOR KELOMPOK) -->
         <section id="v-peserta" class="view hidden bg-white rounded-2xl p-5 border border-emerald-100 shadow-sm space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-emerald-50">
             <div>
@@ -249,6 +253,16 @@
             </div>
             <button id="btnAddPeserta" type="button" onclick="openPesertaModal()" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">+ Tambah Peserta</button>
           </div>
+
+          <!-- Banner Simpan Urutan (muncul otomatis saat Korkel mengubah urutan) -->
+          <div id="pesertaOrderBar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+            <span class="font-bold">&#9888; Urutan peserta telah diubah (belum disimpan ke Spreadsheet).</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="cancelPesertaOrder()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100">&#8617; Batal</button>
+              <button type="button" onclick="savePesertaOrder()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700">&#128190; Simpan Urutan</button>
+            </div>
+          </div>
+
           <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <select id="fpDesa" onchange="fillKel('fpKel',this.value,true,lockedKel());renderPeserta()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
             <select id="fpKel" onchange="renderPeserta()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
@@ -264,7 +278,8 @@
             <table class="w-full text-sm text-left">
               <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase">
                 <tr>
-                  <th class="p-3 text-center w-12">No</th>
+                  <th id="thPesertaUrut" class="p-3 text-center w-28 hidden">Pindah</th>
+                  <th class="p-3 text-center w-14">No</th>
                   <th class="p-3">Nama</th>
                   <th class="p-3">Kategori</th>
                   <th class="p-3">Desa / Kelompok</th>
@@ -578,7 +593,10 @@
     ];
 
     const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-    const S = { user: null, token: "", peserta: [], absensi: [], akun: [], view: "dashboard", ch: {} };
+    const S = {
+      user: null, token: "", peserta: [], absensi: [], akun: [], view: "dashboard", ch: {},
+      pesertaOrderDirty: false, pesertaOrderBackup: null, dragPesertaId: null
+    };
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
@@ -761,7 +779,12 @@
       try {
         const d = await api("getBootstrapData");
         if (d.user) S.user = d.user;
-        S.peserta = (d.peserta || []).map(p => ({ ...p, kategori: normKat(p.kategori) }));
+        S.peserta = (d.peserta || [])
+          .map((p, idx) => ({ ...p, kategori: normKat(p.kategori), urutan: Number(p.urutan) || (idx + 1) }))
+          .sort((a, b) => a.urutan - b.urutan);
+        S.pesertaOrderDirty = false;
+        S.pesertaOrderBackup = null;
+        updatePesertaOrderBar();
         S.absensi = (d.absensi || []).map(a => ({ ...a, kategoriPeserta: normKat(a.kategoriPeserta) }));
         S.akun = d.akun || [];
         initFilters();
@@ -825,10 +848,11 @@
 
       const allowCrud = canManagePeserta();
       $("btnAddPeserta").classList.toggle("hidden", !allowCrud);
+      $("thPesertaUrut").classList.toggle("hidden", !allowCrud);
       $("thPesertaAksi").classList.toggle("hidden", !allowCrud);
       $("pesertaSubNote").textContent = allowCrud
-        ? `Kelola peserta (Bapak, Ibu, Muda-mudi) untuk ${S.user.desa} • ${S.user.kelompok}.`
-        : "Mode lihat saja (tambah, edit, dan hapus peserta hanya tersedia untuk Koordinator Kelompok).";
+        ? `Kelola peserta (${S.user.desa} • ${S.user.kelompok}). Seret ⠿, klik ▲/▼, atau klik nomor urut untuk memindahkan posisi, lalu klik Simpan Urutan.`
+        : "Mode lihat saja (tambah, edit, hapus, dan atur urutan peserta hanya tersedia untuk Koordinator Kelompok).";
 
       $("batchManagerCard").classList.toggle("hidden", S.user.role === "peserta");
       $("rekapBatchCard").classList.toggle("hidden", S.user.role === "peserta");
@@ -1110,21 +1134,152 @@
       go("bukti");
     }
 
-    // ==================== 3. PESERTA (CRUD HANYA KOORDINATOR KELOMPOK) ====================
-    function renderPeserta() {
+    // ==================== 3. PESERTA (CRUD & URUTAN HANYA KOORDINATOR KELOMPOK) ====================
+    function updatePesertaOrderBar() {
+      const bar = $("pesertaOrderBar");
+      if (bar) bar.classList.toggle("hidden", !(canManagePeserta() && S.pesertaOrderDirty));
+    }
+
+    function captureOrderBackup() {
+      if (!S.pesertaOrderBackup) {
+        S.pesertaOrderBackup = S.peserta.map(p => p.id);
+      }
+    }
+
+    function getFilteredPeserta() {
       const d = $("fpDesa").value, k = $("fpKel").value, kat = $("fpKat").value, q = $("fpSearch").value.toLowerCase();
-      const allowCrud = canManagePeserta();
-      const colSpan = allowCrud ? 7 : 6;
-      const list = S.peserta.filter(p =>
+      return S.peserta.filter(p =>
         (!d || p.desa === d) &&
         (!k || p.kelompok === k) &&
         (!kat || p.kategori === kat) &&
         (!q || p.namaLengkap.toLowerCase().includes(q))
       );
+    }
 
-      $("pesertaBody").innerHTML = list.length ? list.map((p, i) =>
-        `<tr>
-          <td class="p-3 text-center">${i + 1}</td>
+    function reorderLocalPeserta(sourceId, targetId) {
+      if (!canManagePeserta() || !sourceId || !targetId || sourceId === targetId) return;
+      const fromIdx = S.peserta.findIndex(p => p.id === sourceId);
+      const toIdx = S.peserta.findIndex(p => p.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      captureOrderBackup();
+      const [moved] = S.peserta.splice(fromIdx, 1);
+      const insertIdx = S.peserta.findIndex(p => p.id === targetId);
+      S.peserta.splice(fromIdx < toIdx ? insertIdx + 1 : insertIdx, 0, moved);
+      S.peserta.forEach((p, idx) => { p.urutan = idx + 1; });
+
+      S.pesertaOrderDirty = true;
+      updatePesertaOrderBar();
+      renderPeserta();
+    }
+
+    function movePeserta(id, dir) {
+      if (!canManagePeserta()) return;
+      const list = getFilteredPeserta();
+      const pos = list.findIndex(p => p.id === id);
+      const targetPos = pos + dir;
+      if (pos === -1 || targetPos < 0 || targetPos >= list.length) return;
+      reorderLocalPeserta(id, list[targetPos].id);
+    }
+
+    function movePesertaToPos(id) {
+      if (!canManagePeserta()) return;
+      const list = getFilteredPeserta();
+      const pos = list.findIndex(p => p.id === id);
+      if (pos === -1) return;
+      const p = list[pos];
+      const inp = prompt(`Pindahkan "${p.namaLengkap}" ke urutan nomor berapa? (1 - ${list.length})`, String(pos + 1));
+      if (inp === null) return;
+      const num = parseInt(inp.trim(), 10);
+      if (isNaN(num) || num < 1 || num > list.length) {
+        return toast(`Masukkan angka antara 1 sampai ${list.length}.`, true);
+      }
+      if (num - 1 === pos) return;
+      reorderLocalPeserta(id, list[num - 1].id);
+    }
+
+    function onDragStartPeserta(ev, id) {
+      S.dragPesertaId = id;
+      ev.dataTransfer.effectAllowed = "move";
+      ev.dataTransfer.setData("text/plain", id);
+      ev.currentTarget.classList.add("drag-dragging");
+    }
+
+    function onDragOverPeserta(ev) {
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = "move";
+      ev.currentTarget.classList.add("drag-over");
+    }
+
+    function onDragLeavePeserta(ev) {
+      ev.currentTarget.classList.remove("drag-over");
+    }
+
+    function onDropPeserta(ev, targetId) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove("drag-over");
+      const srcId = S.dragPesertaId || ev.dataTransfer.getData("text/plain");
+      S.dragPesertaId = null;
+      reorderLocalPeserta(srcId, targetId);
+    }
+
+    function onDragEndPeserta(ev) {
+      S.dragPesertaId = null;
+      ev.currentTarget.classList.remove("drag-dragging");
+      document.querySelectorAll("#pesertaBody tr.drag-over").forEach(r => r.classList.remove("drag-over"));
+    }
+
+    function cancelPesertaOrder() {
+      if (!S.pesertaOrderBackup) return;
+      const rank = {};
+      S.pesertaOrderBackup.forEach((id, idx) => { rank[id] = idx + 1; });
+      S.peserta.sort((a, b) => (rank[a.id] ?? 99999) - (rank[b.id] ?? 99999));
+      S.peserta.forEach((p, idx) => { p.urutan = idx + 1; });
+      S.pesertaOrderDirty = false;
+      S.pesertaOrderBackup = null;
+      updatePesertaOrderBar();
+      renderPeserta();
+      toast("Perubahan urutan dibatalkan.");
+    }
+
+    async function savePesertaOrder() {
+      if (!canManagePeserta()) return toast("Akses ditolak.", true);
+      try {
+        await api("reorderPeserta", { orderedIds: S.peserta.map(p => p.id) });
+        S.pesertaOrderDirty = false;
+        S.pesertaOrderBackup = null;
+        updatePesertaOrderBar();
+        toast("Urutan peserta berhasil disimpan ke Spreadsheet!");
+        await refreshData(false);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function renderPeserta() {
+      const allowCrud = canManagePeserta();
+      const colSpan = allowCrud ? 8 : 6;
+      const list = getFilteredPeserta();
+      updatePesertaOrderBar();
+
+      $("pesertaBody").innerHTML = list.length ? list.map((p, i) => {
+        const dragAttrs = allowCrud
+          ? `draggable="true" ondragstart="onDragStartPeserta(event,'${esc(p.id)}')" ondragover="onDragOverPeserta(event)" ondragleave="onDragLeavePeserta(event)" ondrop="onDropPeserta(event,'${esc(p.id)}')" ondragend="onDragEndPeserta(event)"`
+          : "";
+        const moveCell = allowCrud
+          ? `<td class="p-2 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <span title="Seret untuk memindahkan" class="drag-handle px-1.5 py-1 text-slate-400 hover:text-emerald-700 text-base leading-none">&#8942;&#8942;</span>
+                <button type="button" title="Naikkan urutan" onclick="movePeserta('${esc(p.id)}',-1)" ${i === 0 ? "disabled" : ""} class="px-2 py-1 rounded border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-30">&#9650;</button>
+                <button type="button" title="Turunkan urutan" onclick="movePeserta('${esc(p.id)}',1)" ${i === list.length - 1 ? "disabled" : ""} class="px-2 py-1 rounded border border-slate-200 text-[11px] font-bold text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-30">&#9660;</button>
+              </div>
+            </td>`
+          : "";
+        const noCell = allowCrud
+          ? `<td class="p-3 text-center"><button type="button" title="Klik untuk lompat ke nomor urut tertentu" onclick="movePesertaToPos('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-xs">${i + 1}</button></td>`
+          : `<td class="p-3 text-center">${i + 1}</td>`;
+
+        return `<tr ${dragAttrs}>
+          ${moveCell}
+          ${noCell}
           <td class="p-3 font-bold">${esc(p.namaLengkap)}</td>
           <td class="p-3">${badge(p.kategori)}</td>
           <td class="p-3 text-xs">${esc(p.desa)} • ${esc(p.kelompok)}</td>
@@ -1134,8 +1289,8 @@
             <button type="button" onclick="openPesertaModal('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg border text-xs font-bold mr-1 hover:bg-slate-50">Edit</button>
             <button type="button" onclick="delPeserta('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold hover:bg-red-200">Hapus</button>
           </td>` : ""}
-        </tr>`
-      ).join("") : `<tr><td colspan="${colSpan}" class="p-6 text-center text-slate-400">Belum ada data peserta.</td></tr>`;
+        </tr>`;
+      }).join("") : `<tr><td colspan="${colSpan}" class="p-6 text-center text-slate-400">Belum ada data peserta.</td></tr>`;
     }
 
     function openPesertaModal(id = "") {
