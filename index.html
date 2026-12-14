@@ -8,8 +8,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
     body { background-color: #f1f5f9; font-family: 'Segoe UI', system-ui, sans-serif; }
-    .login-card { max-width: 420px; margin: 7vh auto; border: none; border-radius: 16px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1); }
-    .navbar-brand { font-weight: 700; letter-spacing: 0.3px; }
+    .login-card { max-width: 430px; margin: 7vh auto; border: none; border-radius: 16px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1); }
     .stat-card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
     .card-panel { border: none; border-radius: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
     .badge-status-Hadir { background-color: #dcfce7; color: #166534; }
@@ -36,12 +35,15 @@
   <!-- HALAMAN LOGIN -->
   <div id="loginSection" class="container">
     <div class="card login-card p-4">
-      <div class="text-center mb-4">
+      <div class="text-center mb-3">
         <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width:60px;height:60px;">
           <i class="bi bi-journal-check fs-2"></i>
         </div>
         <h4 class="fw-bold mb-1">Sistem Absensi Pengajian</h4>
-        <p class="text-muted small mb-0">Login Khusus Kordinator (Kelompok, Desa &amp; Daerah)</p>
+        <p class="text-muted small mb-2">Login Khusus Kordinator (Kelompok, Desa &amp; Daerah)</p>
+        <div id="connectionStatus" class="small text-secondary">
+          <span class="spinner-border spinner-border-sm me-1"></span>Memeriksa koneksi ke WebApp...
+        </div>
       </div>
 
       <div id="loginAlert" class="alert alert-danger d-none py-2 small"></div>
@@ -62,11 +64,11 @@
     </div>
   </div>
 
-  <!-- HALAMAN DASHBOARD UTAMA -->
+  <!-- HALAMAN DASHBOARD -->
   <div id="appSection" class="d-none">
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
       <div class="container-fluid px-3 px-md-4">
-        <span class="navbar-brand"><i class="bi bi-journal-check me-2"></i>Absensi Pengajian</span>
+        <span class="navbar-brand fw-bold"><i class="bi bi-journal-check me-2"></i>Absensi Pengajian</span>
         <div class="d-flex align-items-center gap-2 text-white">
           <div class="text-end d-none d-sm-block">
             <div id="navUserName" class="fw-semibold small lh-sm"></div>
@@ -80,8 +82,7 @@
     </nav>
 
     <div class="container-fluid px-3 px-md-4 py-4">
-      <!-- Info Hak Akses Aktif -->
-      <div id="roleInfoBanner" class="alert alert-info py-2 px-3 small d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="alert alert-info py-2 px-3 small d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
           <i class="bi bi-shield-check me-1"></i>
           <span id="roleInfoText"></span>
@@ -89,64 +90,31 @@
         <span id="wilayahBadge" class="badge bg-primary"></span>
       </div>
 
-      <!-- Tab Navigasi -->
-      <ul class="nav nav-pills mb-3" id="mainTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active fw-semibold" id="tab-monitor" data-bs-toggle="pill" data-bs-target="#pane-monitor" type="button">
+      <ul class="nav nav-pills mb-3" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active fw-semibold" data-bs-toggle="pill" data-bs-target="#pane-monitor" type="button">
             <i class="bi bi-bar-chart-line me-1"></i> Monitoring &amp; Cetak PDF
           </button>
         </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link fw-semibold" id="tab-input" data-bs-toggle="pill" data-bs-target="#pane-input" type="button">
+        <li class="nav-item">
+          <button class="nav-link fw-semibold" data-bs-toggle="pill" data-bs-target="#pane-input" type="button">
             <i class="bi bi-plus-circle me-1"></i> Input Absensi
           </button>
         </li>
       </ul>
 
       <div class="tab-content">
-        <!-- TAB 1: MONITORING & CETAK PDF -->
+        <!-- TAB MONITORING -->
         <div class="tab-pane fade show active" id="pane-monitor">
-          <!-- Kartu Ringkasan -->
           <div class="row g-3 mb-3">
-            <div class="col-6 col-md-2">
-              <div class="card stat-card p-3 text-center">
-                <div class="text-muted small">Total Data</div>
-                <div id="statTotal" class="fs-4 fw-bold text-dark">0</div>
-              </div>
-            </div>
-            <div class="col-6 col-md-2">
-              <div class="card stat-card p-3 text-center">
-                <div class="text-muted small">Hadir</div>
-                <div id="statHadir" class="fs-4 fw-bold text-success">0</div>
-              </div>
-            </div>
-            <div class="col-4 col-md-2">
-              <div class="card stat-card p-3 text-center">
-                <div class="text-muted small">Izin</div>
-                <div id="statIzin" class="fs-4 fw-bold text-primary">0</div>
-              </div>
-            </div>
-            <div class="col-4 col-md-2">
-              <div class="card stat-card p-3 text-center">
-                <div class="text-muted small">Sakit</div>
-                <div id="statSakit" class="fs-4 fw-bold text-warning">0</div>
-              </div>
-            </div>
-            <div class="col-4 col-md-2">
-              <div class="card stat-card p-3 text-center">
-                <div class="text-muted small">Alpha</div>
-                <div id="statAlpha" class="fs-4 fw-bold text-danger">0</div>
-              </div>
-            </div>
-            <div class="col-12 col-md-2">
-              <div class="card stat-card p-3 text-center">
-                <div class="text-muted small">% Kehadiran</div>
-                <div id="statPersen" class="fs-4 fw-bold text-info">0%</div>
-              </div>
-            </div>
+            <div class="col-6 col-md-2"><div class="card stat-card p-3 text-center"><div class="text-muted small">Total</div><div id="statTotal" class="fs-4 fw-bold">0</div></div></div>
+            <div class="col-6 col-md-2"><div class="card stat-card p-3 text-center"><div class="text-muted small">Hadir</div><div id="statHadir" class="fs-4 fw-bold text-success">0</div></div></div>
+            <div class="col-4 col-md-2"><div class="card stat-card p-3 text-center"><div class="text-muted small">Izin</div><div id="statIzin" class="fs-4 fw-bold text-primary">0</div></div></div>
+            <div class="col-4 col-md-2"><div class="card stat-card p-3 text-center"><div class="text-muted small">Sakit</div><div id="statSakit" class="fs-4 fw-bold text-warning">0</div></div></div>
+            <div class="col-4 col-md-2"><div class="card stat-card p-3 text-center"><div class="text-muted small">Alpha</div><div id="statAlpha" class="fs-4 fw-bold text-danger">0</div></div></div>
+            <div class="col-12 col-md-2"><div class="card stat-card p-3 text-center"><div class="text-muted small">% Hadir</div><div id="statPersen" class="fs-4 fw-bold text-info">0%</div></div></div>
           </div>
 
-          <!-- Filter & Tombol Aksi -->
           <div class="card card-panel p-3 mb-3">
             <div class="row g-2 align-items-end">
               <div class="col-6 col-md-2">
@@ -179,14 +147,13 @@
                 <button class="btn btn-primary btn-sm flex-fill" onclick="loadAbsensi()">
                   <i class="bi bi-funnel"></i> Filter
                 </button>
-                <button class="btn btn-danger btn-sm flex-fill" onclick="handleCetakPDF()" title="Cetak, Lihat PDF & Simpan ke Drive">
+                <button class="btn btn-danger btn-sm flex-fill" onclick="handleCetakPDF()" title="Lihat PDF & Simpan ke Drive">
                   <i class="bi bi-file-earmark-pdf"></i> PDF
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Tabel Data Absensi -->
           <div class="card card-panel p-3">
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0 small">
@@ -211,7 +178,7 @@
           </div>
         </div>
 
-        <!-- TAB 2: INPUT ABSENSI -->
+        <!-- TAB INPUT ABSENSI -->
         <div class="tab-pane fade" id="pane-input">
           <div class="card card-panel p-4" style="max-width: 720px;">
             <h5 class="fw-bold mb-3"><i class="bi bi-pencil-square me-2 text-primary"></i>Form Input Absensi</h5>
@@ -231,7 +198,6 @@
                   <label class="form-label small fw-semibold">Nama Pengajian</label>
                   <select id="inPengajian" class="form-select" required></select>
                 </div>
-
                 <div class="col-md-6">
                   <label class="form-label small fw-semibold">Desa</label>
                   <input type="text" id="inDesa" class="form-control" placeholder="Contoh: Desa A" required>
@@ -240,7 +206,6 @@
                   <label class="form-label small fw-semibold">Kelompok</label>
                   <input type="text" id="inKelompok" class="form-control" placeholder="Contoh: Kelompok 1" required>
                 </div>
-
                 <div class="col-md-6">
                   <label class="form-label small fw-semibold">Nama Jamaah</label>
                   <input type="text" id="inNamaJamaah" class="form-control" placeholder="Masukkan nama lengkap" required>
@@ -254,12 +219,10 @@
                     <option value="Alpha">Alpha</option>
                   </select>
                 </div>
-
                 <div class="col-12">
                   <label class="form-label small fw-semibold">Keterangan (Opsional)</label>
                   <input type="text" id="inKeterangan" class="form-control" placeholder="Catatan tambahan jika ada">
                 </div>
-
                 <div class="col-12">
                   <button type="submit" class="btn btn-primary px-4 fw-semibold">
                     <i class="bi bi-save me-1"></i> Simpan Absensi
@@ -273,7 +236,7 @@
     </div>
   </div>
 
-  <!-- MODAL PREVIEW PDF LANGSUNG + LINK DRIVE -->
+  <!-- MODAL PREVIEW PDF + LINK DRIVE -->
   <div class="modal fade" id="pdfModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
       <div class="modal-content">
@@ -311,6 +274,12 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    // =========================================================================
+    // WAJIB DIGANTI: Tempel URL Web App hasil Deploy Apps Script (berakhiran /exec)
+    // Contoh: 'https://script.google.com/macros/s/AKfycbxxxxxxxx/exec'
+    // =========================================================================
+    const WEBAPP_URL = 'PASTE_URL_WEBAPP_EXEC_ANDA_DI_SINI';
+
     let SESSION_TOKEN = null;
     let CURRENT_USER = null;
     let PENGAJIAN_MAP = {};
@@ -323,6 +292,8 @@
 
       document.getElementById('loginForm').addEventListener('submit', handleLogin);
       document.getElementById('inputForm').addEventListener('submit', handleSimpanAbsensi);
+
+      checkWebAppConnection();
     });
 
     function showLoading(text = 'Memproses...') {
@@ -342,8 +313,60 @@
         .replace(/"/g, '&quot;');
     }
 
+    /**
+     * Cek otomatis apakah WEBAPP_URL valid dan dapat dihubungi dari GitHub Pages
+     */
+    async function checkWebAppConnection() {
+      const statusEl = document.getElementById('connectionStatus');
+
+      if (!WEBAPP_URL || WEBAPP_URL.includes('PASTE_URL_WEBAPP')) {
+        statusEl.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-x-circle me-1"></i>WEBAPP_URL belum diisi pada index.html</span>';
+        return;
+      }
+      if (!WEBAPP_URL.endsWith('/exec')) {
+        statusEl.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>URL harus berakhiran /exec (bukan /dev)</span>';
+        return;
+      }
+
+      try {
+        const res = await fetch(WEBAPP_URL, { method: 'GET', redirect: 'follow' });
+        const data = await res.json();
+        if (data && data.success) {
+          statusEl.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Terhubung ke WebApp</span>';
+        } else {
+          statusEl.innerHTML = '<span class="text-warning fw-semibold"><i class="bi bi-exclamation-circle me-1"></i>Respon WebApp tidak sesuai format JSON</span>';
+        }
+      } catch (err) {
+        statusEl.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-x-circle-fill me-1"></i>Gagal terhubung ke WebApp (Pastikan Deploy = "Siapa saja / Anyone")</span>';
+      }
+    }
+
+    /**
+     * Helper komunikasi ke Apps Script tanpa memicu CORS Preflight
+     */
+    async function callApi(action, bodyData = {}) {
+      if (!WEBAPP_URL || WEBAPP_URL.includes('PASTE_URL_WEBAPP')) {
+        throw new Error('WEBAPP_URL belum diatur di index.html.');
+      }
+
+      const response = await fetch(WEBAPP_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        // WAJIB text/plain agar browser tidak mengirim OPTIONS preflight yang ditolak Apps Script
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...bodyData })
+      });
+
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('Gagal membaca respon server. Pastikan akses Web App disetel ke "Siapa saja (Anyone)".');
+      }
+    }
+
     // 1. LOGIN
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
@@ -351,28 +374,26 @@
       alertBox.classList.add('d-none');
 
       showLoading('Memverifikasi akun...');
-      google.script.run
-        .withSuccessHandler((res) => {
-          hideLoading();
-          if (!res.success) {
-            alertBox.textContent = res.message;
-            alertBox.classList.remove('d-none');
-            return;
-          }
-          SESSION_TOKEN = res.token;
-          CURRENT_USER = res.user;
-          PENGAJIAN_MAP = res.pengajianMap;
-          initDashboard();
-        })
-        .withFailureHandler((err) => {
-          hideLoading();
-          alertBox.textContent = 'Terjadi kesalahan: ' + err.message;
+      try {
+        const res = await callApi('login', { username, password });
+        hideLoading();
+        if (!res.success) {
+          alertBox.textContent = res.message;
           alertBox.classList.remove('d-none');
-        })
-        .loginUser(username, password);
+          return;
+        }
+        SESSION_TOKEN = res.token;
+        CURRENT_USER = res.user;
+        PENGAJIAN_MAP = res.pengajianMap;
+        initDashboard();
+      } catch (err) {
+        hideLoading();
+        alertBox.textContent = 'Gagal terhubung ke WebApp: ' + err.message;
+        alertBox.classList.remove('d-none');
+      }
     }
 
-    // 2. INISIALISASI DASHBOARD SESUAI ROLE
+    // 2. INISIALISASI DASHBOARD
     function initDashboard() {
       document.getElementById('loginSection').classList.add('d-none');
       document.getElementById('appSection').classList.remove('d-none');
@@ -394,7 +415,6 @@
             : `Cakupan: ${CURRENT_USER.desa} / ${CURRENT_USER.kelompok}`);
       document.getElementById('wilayahBadge').textContent = wilayahLabel;
 
-      // Setup Filter Kategori Monitoring
       const filterKat = document.getElementById('filterKategori');
       filterKat.innerHTML = '';
       if (CURRENT_USER.role === 'kordinator') {
@@ -408,11 +428,10 @@
       } else {
         const onlyCat = CURRENT_USER.allowedCategories[0];
         filterKat.innerHTML = `<option value="${onlyCat}">${onlyCat}</option>`;
-        filterKat.disabled = true; // Terkunci sesuai role
+        filterKat.disabled = true;
       }
       updateFilterPengajianOptions();
 
-      // Setup Form Input Kategori
       const inKat = document.getElementById('inKategori');
       inKat.innerHTML = '';
       CURRENT_USER.allowedCategories.forEach(cat => {
@@ -424,7 +443,6 @@
       inKat.disabled = (CURRENT_USER.allowedCategories.length === 1);
       updateInputPengajianOptions();
 
-      // Auto-isi & kunci wilayah sesuai tingkat akun
       const inDesa = document.getElementById('inDesa');
       const inKelompok = document.getElementById('inKelompok');
       inDesa.readOnly = false;
@@ -476,8 +494,7 @@
       const selectP = document.getElementById('inPengajian');
       selectP.innerHTML = '';
 
-      const list = PENGAJIAN_MAP[selectedKat] || [];
-      list.forEach(nama => {
+      (PENGAJIAN_MAP[selectedKat] || []).forEach(nama => {
         const opt = document.createElement('option');
         opt.value = nama;
         opt.textContent = nama;
@@ -496,32 +513,26 @@
     }
 
     // 3. MUAT DATA MONITORING
-    function loadAbsensi() {
+    async function loadAbsensi() {
       showLoading('Memuat data absensi...');
-      google.script.run
-        .withSuccessHandler((res) => {
-          hideLoading();
-          if (!res.success) {
-            alert(res.message);
-            return;
-          }
-          renderSummary(res.summary);
-          renderTable(res.records);
-        })
-        .withFailureHandler((err) => {
-          hideLoading();
-          alert('Gagal memuat data: ' + err.message);
-        })
-        .getAbsensiData(SESSION_TOKEN, getActiveFilter());
-    }
-
-    function renderSummary(s) {
-      document.getElementById('statTotal').textContent = s.total;
-      document.getElementById('statHadir').textContent = s.hadir;
-      document.getElementById('statIzin').textContent = s.izin;
-      document.getElementById('statSakit').textContent = s.sakit;
-      document.getElementById('statAlpha').textContent = s.alpha;
-      document.getElementById('statPersen').textContent = s.persenHadir + '%';
+      try {
+        const res = await callApi('getAbsensi', { token: SESSION_TOKEN, filter: getActiveFilter() });
+        hideLoading();
+        if (!res.success) {
+          alert(res.message);
+          return;
+        }
+        document.getElementById('statTotal').textContent = res.summary.total;
+        document.getElementById('statHadir').textContent = res.summary.hadir;
+        document.getElementById('statIzin').textContent = res.summary.izin;
+        document.getElementById('statSakit').textContent = res.summary.sakit;
+        document.getElementById('statAlpha').textContent = res.summary.alpha;
+        document.getElementById('statPersen').textContent = res.summary.persenHadir + '%';
+        renderTable(res.records);
+      } catch (err) {
+        hideLoading();
+        alert('Gagal terhubung ke WebApp: ' + err.message);
+      }
     }
 
     function renderTable(records) {
@@ -551,7 +562,7 @@
     }
 
     // 4. SIMPAN ABSENSI
-    function handleSimpanAbsensi(e) {
+    async function handleSimpanAbsensi(e) {
       e.preventDefault();
       const alertBox = document.getElementById('inputAlert');
       alertBox.classList.add('d-none');
@@ -568,92 +579,82 @@
       };
 
       showLoading('Menyimpan absensi...');
-      google.script.run
-        .withSuccessHandler((res) => {
-          hideLoading();
-          alertBox.className = 'alert py-2 small ' + (res.success ? 'alert-success' : 'alert-danger');
-          alertBox.textContent = res.message;
-          alertBox.classList.remove('d-none');
+      try {
+        const res = await callApi('simpanAbsensi', { token: SESSION_TOKEN, payload });
+        hideLoading();
+        alertBox.className = 'alert py-2 small ' + (res.success ? 'alert-success' : 'alert-danger');
+        alertBox.textContent = res.message;
+        alertBox.classList.remove('d-none');
 
-          if (res.success) {
-            document.getElementById('inNamaJamaah').value = '';
-            document.getElementById('inKeterangan').value = '';
-            loadAbsensi();
-          }
-        })
-        .withFailureHandler((err) => {
-          hideLoading();
-          alertBox.className = 'alert alert-danger py-2 small';
-          alertBox.textContent = 'Error: ' + err.message;
-          alertBox.classList.remove('d-none');
-        })
-        .simpanAbsensi(SESSION_TOKEN, payload);
+        if (res.success) {
+          document.getElementById('inNamaJamaah').value = '';
+          document.getElementById('inKeterangan').value = '';
+          loadAbsensi();
+        }
+      } catch (err) {
+        hideLoading();
+        alertBox.className = 'alert alert-danger py-2 small';
+        alertBox.textContent = 'Gagal terhubung ke WebApp: ' + err.message;
+        alertBox.classList.remove('d-none');
+      }
     }
 
     // 5. HAPUS DATA
-    function handleHapus(id) {
+    async function handleHapus(id) {
       if (!confirm('Hapus data absensi ini?')) return;
       showLoading('Menghapus data...');
-      google.script.run
-        .withSuccessHandler((res) => {
-          hideLoading();
-          if (!res.success) alert(res.message);
-          else loadAbsensi();
-        })
-        .withFailureHandler((err) => {
-          hideLoading();
-          alert('Gagal menghapus: ' + err.message);
-        })
-        .hapusAbsensi(SESSION_TOKEN, id);
+      try {
+        const res = await callApi('hapusAbsensi', { token: SESSION_TOKEN, id });
+        hideLoading();
+        if (!res.success) alert(res.message);
+        else loadAbsensi();
+      } catch (err) {
+        hideLoading();
+        alert('Gagal terhubung ke WebApp: ' + err.message);
+      }
     }
 
-    // 6. CETAK PDF -> LANGSUNG TAMPIL PREVIEW + SUDAH TERSIMPAN DI FOLDER DRIVE
-    function handleCetakPDF() {
+    // 6. CETAK PDF (LANGSUNG PREVIEW + SUDAH TERSIMPAN DI FOLDER DRIVE)
+    async function handleCetakPDF() {
       showLoading('Membuat PDF & menyimpan ke Google Drive...');
-      google.script.run
-        .withSuccessHandler((res) => {
-          hideLoading();
-          if (!res.success) {
-            alert(res.message);
-            return;
-          }
+      try {
+        const res = await callApi('cetakPDF', { token: SESSION_TOKEN, filter: getActiveFilter() });
+        hideLoading();
+        if (!res.success) {
+          alert(res.message);
+          return;
+        }
 
-          // Konversi Base64 ke Blob PDF agar langsung bisa dilihat di modal preview
-          const byteCharacters = atob(res.pdfBase64);
-          const byteNumbers = new Array(byteCharacters.length);
-          for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-          }
-          const pdfBlob = new Blob([new Uint8Array(byteNumbers)], { type: 'application/pdf' });
+        const byteCharacters = atob(res.pdfBase64);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const pdfBlob = new Blob([new Uint8Array(byteNumbers)], { type: 'application/pdf' });
 
-          if (currentPdfBlobUrl) {
-            URL.revokeObjectURL(currentPdfBlobUrl);
-          }
-          currentPdfBlobUrl = URL.createObjectURL(pdfBlob);
+        if (currentPdfBlobUrl) URL.revokeObjectURL(currentPdfBlobUrl);
+        currentPdfBlobUrl = URL.createObjectURL(pdfBlob);
 
-          // Tampilkan langsung di iframe modal & set semua tombol Drive/Download
-          document.getElementById('pdfFrame').src = currentPdfBlobUrl;
-          document.getElementById('pdfDriveInfo').innerHTML =
-            `<i class="bi bi-check-circle-fill me-1"></i>Tersimpan otomatis di Google Drive folder "<strong>${escapeHtml(res.folderName)}</strong>" (${escapeHtml(res.fileName)})`;
+        document.getElementById('pdfFrame').src = currentPdfBlobUrl;
+        document.getElementById('pdfDriveInfo').innerHTML =
+          `<i class="bi bi-check-circle-fill me-1"></i>Tersimpan di Google Drive folder "<strong>${escapeHtml(res.folderName)}</strong>" (${escapeHtml(res.fileName)})`;
 
-          document.getElementById('btnOpenDriveFile').href = res.fileUrl;
-          document.getElementById('btnOpenDriveFolder').href = res.folderUrl;
-          document.getElementById('btnOpenPdfTab').href = currentPdfBlobUrl;
-          const dlBtn = document.getElementById('btnDownloadPdf');
-          dlBtn.href = currentPdfBlobUrl;
-          dlBtn.download = res.fileName;
+        document.getElementById('btnOpenDriveFile').href = res.fileUrl;
+        document.getElementById('btnOpenDriveFolder').href = res.folderUrl;
+        document.getElementById('btnOpenPdfTab').href = currentPdfBlobUrl;
+        const dlBtn = document.getElementById('btnDownloadPdf');
+        dlBtn.href = currentPdfBlobUrl;
+        dlBtn.download = res.fileName;
 
-          pdfModalInstance.show();
-        })
-        .withFailureHandler((err) => {
-          hideLoading();
-          alert('Gagal mencetak PDF: ' + err.message);
-        })
-        .cetakLaporanPDF(SESSION_TOKEN, getActiveFilter());
+        pdfModalInstance.show();
+      } catch (err) {
+        hideLoading();
+        alert('Gagal mencetak PDF: ' + err.message);
+      }
     }
 
     // 7. LOGOUT
-    function handleLogout() {
+    async function handleLogout() {
       const tokenToClear = SESSION_TOKEN;
       SESSION_TOKEN = null;
       CURRENT_USER = null;
@@ -661,7 +662,7 @@
         URL.revokeObjectURL(currentPdfBlobUrl);
         currentPdfBlobUrl = null;
       }
-      google.script.run.logoutUser(tokenToClear);
+      try { await callApi('logout', { token: tokenToClear }); } catch (_) {}
       document.getElementById('appSection').classList.add('d-none');
       document.getElementById('loginSection').classList.remove('d-none');
       document.getElementById('loginPassword').value = '';
