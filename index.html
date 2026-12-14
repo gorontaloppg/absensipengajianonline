@@ -173,6 +173,7 @@
               <div class="flex flex-wrap gap-2">
                 <button id="btnDeleteCurrentBatch" type="button" onclick="deleteCurrentBatch()" class="hidden px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold hover:bg-red-100">&#128465; Hapus Rombongan Ini</button>
                 <button type="button" onclick="markAll('Hadir')" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-50">&#10004; Semua Hadir</button>
+                <button type="button" onclick="markAll('Alpa')" class="px-3 py-2 rounded-xl border border-red-300 text-red-700 text-xs font-bold hover:bg-red-50">&#10006; Semua Alpa</button>
                 <button type="button" onclick="saveAbsen()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">&#128190; Simpan ke Spreadsheet</button>
               </div>
             </div>
@@ -989,7 +990,7 @@
 
       $("absenBody").innerHTML = list.length ? list.map((p, i) => {
         const hasPrev = !!ex[p.id];
-        const st = hasPrev ? ex[p.id].status : "Hadir";
+        const st = hasPrev ? ex[p.id].status : "Alpa";
         const ket = hasPrev ? (ex[p.id].keterangan || "") : "";
         return `<tr data-pid="${esc(p.id)}" data-existing="${hasPrev ? "1" : "0"}" data-touched="0">
           <td class="p-3 text-center">${i + 1}</td>
@@ -1020,7 +1021,7 @@
       const records = rows.map(tr => {
         const p = S.peserta.find(x => x.id === tr.dataset.pid);
         if (!p) return null;
-        const status = tr.querySelector("input:checked")?.value || "Hadir";
+        const status = tr.querySelector("input:checked")?.value || "Alpa";
         const keterangan = tr.querySelector(".ket-in").value.trim();
         return {
           idPeserta: p.id,
